@@ -1,21 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import {cropRows, deliveries, parseView, formatTonnes, pct} from '../web/model.mjs';
+const a = {name:'A',province:'Prairies',years:[[0,100,1,200],null]};
+const b = {name:'B',province:'Prairies',years:[[0,0,2,250],[1,10]]};
+const data = {stations:[a,b], years:['2023-2024','2024-2025'], crops:['Wheat','Rye','Oat']};
+test('totals and rank preserve a reported zero separately from a missing row', () => {
+  const first = deliveries(a,0), second = deliveries(b,0);
+  assert.equal(first.total,300);
+  assert.deepEqual(cropRows(data.crops,first,second,'all').map(r=>r.name),['Oat','Rye','Wheat']);
+  const wheat = cropRows(data.crops,first,second,'Wheat')[0];
+  assert.equal(wheat.b,0);
+  assert.equal(cropRows(data.crops,first,second,'Rye')[0].b,undefined);
+  assert.equal(deliveries(a,1).amounts.size,0);
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test('deep links accept every source station and sanitize unknown options', () => {
+  const preset = {a:'Prairies/A',b:'Prairies/B'};
+  assert.equal(parseView(data,new URLSearchParams('a=Prairies/B&year=2023-2024&crop=Rye&mode=share'),preset).a,b);
+  assert.equal(parseView(data,new URLSearchParams('year=nonsense&crop=<x>'),preset).year,'2024-2025');
+  assert.equal(parseView(data,new URLSearchParams('year=nonsense&crop=<x>'),preset).crop,'all');
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
+test('small published quantities retain a visible positive value', () => {
+  assert.equal(formatTonnes(2),'<0.1');
+  assert.equal(pct(0.004),'<0.1%');
 });
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

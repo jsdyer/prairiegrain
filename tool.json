@@ -1,16 +1,39 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "prairiegrain",
+  "title": "Prairie Grain",
+  "description": "Compare annual grain deliveries at Canadian shipping points by crop, station and crop year.",
+  "category": "explorers",
+  "tags": [
+    "grain deliveries",
+    "agriculture",
+    "shipping points",
+    "wheat",
+    "canola",
+    "Prairies",
+    "Canadian Grain Commission"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/prairiegrain/",
+  "source": "https://github.com/jsdyer/prairiegrain",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Canadian Grain Commission annual delivery records at primary-elevator shipping points, reported by crop and crop year.",
+    "probes": [
+      {
+        "label": "Data retrieved",
+        "url": "https://coolcode.ca/prairiegrain/data/status.json",
+        "path": [
+          "retrieved_at"
+        ],
+        "count_at": {
+          "path": [
+            "records"
+          ],
+          "unit": "delivery records"
+        }
+      }
+    ]
   }
 }

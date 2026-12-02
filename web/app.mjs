@@ -1,40 +1,183 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
+import {allCrops, cropRows, deliveries, formatTonnes, parseView, pct, stationKey, yearLabel} from './model.mjs';
+
+const get = id => document.getElementById(id);
+const element = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const colors = ['#de8059','#a7ca75','#b8788a','#eea34e','#a1b5d5','#d57946','#86c3ad',
+  '#ad9779','#96d2d0','#8fb977','#bdb96a','#c296cd','#ddd08d','#9ac9dc','#b0a4cd',
+  '#ceb08c','#cb909a','#b3c1b1','#87aaaf','#f1c56a'];
+const historyColors = ['#24664f', '#9c5919'];
+
+function swatch(color) {
+  const node = element('span', undefined, 'swatch');
+  node.style.backgroundColor = color;
+  return node;
 }
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+
+function cellDisplay(value, total, mode) {
+  if (value === undefined) return 'No row';
+  if (mode === 'share') return total ? pct(100 * value / total) : '—';
+  return formatTonnes(value);
+}
+
+function renderBin(station, record, rows, side, view, maxTotal) {
+  const bin = element('div', undefined, 'station');
+  bin.append(element('h3', station.name), element('p', station.province, 'province'));
+  const wrap = element('div', undefined, 'bin-wrap');
+  wrap.setAttribute('aria-hidden', 'true');
+  const wall = element('div', undefined, 'bin-wall');
+  // The rectangular wall is the quantitative axis. Roofs and bases have no data area.
+  const scale = view.mode === 'share' ? record.total : maxTotal;
+  let shown;
+  for (const row of rows) {
+    const value = row[side];
+    if (value === undefined) continue;
+    shown = (shown ?? 0) + value;
+    const layer = element('div', undefined, 'layer');
+    layer.style.height = (scale ? 100 * value / scale : 0) + '%';
+    layer.style.backgroundColor = colors[row.index % colors.length];
+    layer.title = row.name + ' · ' + formatTonnes(value) + ' t';
+    wall.append(layer);
+  }
+  wrap.append(element('div', undefined, 'roof'), wall, element('div', undefined, 'bin-foot'));
+  const selected = view.crop === allCrops ? 'reported deliveries' : view.crop;
+  bin.append(wrap, element('strong', cellDisplay(shown, record.total, view.mode), 'quantity'));
+  bin.append(element('span', shown === undefined ? 'in this crop year' :
+    (view.mode === 'share' ? 'of station deliveries' : 'tonnes · ' + selected), 'unit'));
+  return bin;
+}
+
+function setup(data) {
+  const controls = {a:get('station-a'), b:get('station-b'), year:get('year'), crop:get('crop')};
+  const byKey = new Map(data.stations.map(station => [stationKey(station), station]));
+  const params = new URLSearchParams(location.search);
+  let view = parseView(data, params, {a:get('controls').dataset.first, b:get('controls').dataset.second});
+  for (const select of [controls.a, controls.b]) {
+    let group;
+    for (const station of data.stations) {
+      if (group?.label !== station.province) {
+        group = element('optgroup');
+        group.label = station.province;
+        select.append(group);
+      }
+      group.append(new Option(station.name, stationKey(station)));
     }
-  });
+  }
+  for (const year of [...data.years].reverse()) {
+    controls.year.add(new Option(yearLabel(year), year));
+  }
+  controls.crop.add(new Option('All crops', allCrops));
+  for (const crop of data.crops) controls.crop.add(new Option(crop, crop));
+
+  function renderHistory() {
+    const cropIndex = data.crops.indexOf(view.crop);
+    const values = data.years.map((year, j) => [view.a, view.b].map(station => {
+      const rec = deliveries(station, j);
+      const kg = view.crop === allCrops ? (rec.amounts.size ? rec.total : undefined) : rec.amounts.get(cropIndex);
+      return {kg, total:rec.total};
+    }));
+    const peak = Math.max(1, ...values.flatMap(pair => pair.map(v => v.kg ?? 0)));
+    get('history-note').textContent = (view.crop === allCrops ? 'All reported crops' : view.crop) +
+      (view.mode === 'share' ? ' as a share of each station’s yearly deliveries.' : ' in tonnes, on one scale across all years.') +
+      ' Choose a year to compare it above. A missing bar can mean there is no source row.';
+    const key = [view.a, view.b].map((station, i) => {
+      const li = element('li');
+      li.append(swatch(historyColors[i]), station.name + ', ' + station.province);
+      return li;
+    });
+    get('history-key').replaceChildren(...key);
+    const buttons = values.map((pair, j) => {
+      const year = data.years[j], btn = element('button', undefined, 'history-year');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(year === view.year));
+      const details = pair.map((v, i) => {
+        const bar = element('i');
+        const denom = view.mode === 'share' ? v.total : peak;
+        bar.style.height = (denom ? 100 * (v.kg ?? 0) / denom : 0) + '%';
+        bar.style.backgroundColor = historyColors[i];
+        btn.append(bar);
+        return [view.a, view.b][i].name + ' ' + cellDisplay(v.kg, v.total, view.mode) +
+          (v.kg !== undefined && view.mode === 'tonnes' ? ' t' : '');
+      });
+      const tip = yearLabel(year) + ' · ' + details.join(' · ');
+      btn.title = tip;
+      btn.setAttribute('aria-label', tip);
+      btn.addEventListener('click', () => {
+        controls.year.value = year;
+        change();
+        get('history-plot').children[j].focus();
+      });
+      return btn;
+    });
+    get('history-plot').replaceChildren(...buttons);
+    get('first-year').textContent = yearLabel(data.years[0]);
+    get('last-year').textContent = yearLabel(data.years.at(-1));
+  }
+
+  function paint() {
+    controls.a.value = stationKey(view.a);
+    controls.b.value = stationKey(view.b);
+    controls.crop.value = view.crop;
+    controls.year.value = view.year;
+    document.querySelector('input[value="' + view.mode + '"]').checked = true;
+    const j = data.years.indexOf(view.year);
+    const a = deliveries(view.a, j), b = deliveries(view.b, j);
+    const rows = cropRows(data.crops, a, b, view.crop);
+    const maxTotal = Math.max(a.total, b.total);
+    get('bins').replaceChildren(renderBin(view.a,a,rows,'a',view,maxTotal), renderBin(view.b,b,rows,'b',view,maxTotal));
+    get('explain').textContent = yearLabel(view.year) + ' · ' + (view.mode === 'tonnes'
+      ? (maxTotal ? 'Both bins use the same scale. A full bin is ' + formatTonnes(maxTotal) + ' t of deliveries.' : 'No delivery tonnage is available for these stations in this crop year.')
+      : 'A full bin represents 100% of that station’s reported deliveries.');
+    get('ledger-note').textContent = view.mode === 'tonnes' ? 'Tonnes delivered in ' + yearLabel(view.year) + '.' :
+      'Percentage of each station’s reported total in ' + yearLabel(view.year) + '.';
+    get('head-a').textContent = view.a.name;
+    get('head-b').textContent = view.b.name;
+    const trs = rows.map(row => {
+      const tr = element('tr');
+      const th = element('th', undefined, 'grain');
+      th.scope = 'row';
+      th.append(swatch(colors[row.index % colors.length]), row.name);
+      tr.append(th, element('td',cellDisplay(row.a,a.total,view.mode),row.a === undefined ? 'missing' : ''),
+        element('td',cellDisplay(row.b,b.total,view.mode),row.b === undefined ? 'missing' : ''));
+      return tr;
+    });
+    if (!trs.length) {
+      const tr = element('tr'), td = element('td','No matching delivery records for this selection.');
+      td.colSpan = 3;
+      tr.append(td);
+      trs.push(tr);
+    }
+    get('grain-rows').replaceChildren(...trs);
+    get('status').textContent = view.a.name + ' and ' + view.b.name + ', ' + yearLabel(view.year) + '. ' + rows.length + ' crops shown.';
+    renderHistory();
+  }
+
+  function change() {
+    view = {a:byKey.get(controls.a.value), b:byKey.get(controls.b.value), year:controls.year.value,
+      crop:controls.crop.value, mode:document.querySelector('input[name=mode]:checked').value};
+    const url = new URL(location.href);
+    for (const [name, value] of Object.entries({...view, a:stationKey(view.a), b:stationKey(view.b)})) {
+      url.searchParams.set(name,value);
+    }
+    history.replaceState(null,'',url);
+    paint();
+  }
+
+  get('controls').addEventListener('change',change);
+  document.querySelector('fieldset').addEventListener('change',change);
+  paint();
+  for (const section of ['controls','comparison','history']) get(section).hidden = false;
+  get('load').hidden = true;
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+
+fetch(new URL('./data/grain.json',import.meta.url))
+  .then(response => {
+    if (!response.ok) throw new Error('Data file unavailable');
+    return response.json();
+  }).then(setup).catch(() => {
+    get('load').textContent = 'The comparison could not load. Open a station comparison below for the figures, or reload this page.';
+  });

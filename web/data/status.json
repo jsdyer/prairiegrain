@@ -1,0 +1,21 @@
+{
+  "edition": "2024-2025",
+  "first_year": "2006-2007",
+  "last_year": "2024-2025",
+  "provinces": [
+    "Alberta",
+    "British Columbia",
+    "Manitoba",
+    "Ontario",
+    "Saskatchewan"
+  ],
+  "stations": 347,
+  "crops": 20,
+  "years": 19,
+  "records": 22466,
+  "sha256": "2d9cd0a8afbb2ee78bd7876b667ed50208b6d6d745110100a90e04ffc796d78c",
+  "source": "https://www.canada.ca/content/dam/cgc-ccg/documents/statistiques-statistics/grain-deliveries-prairie-points/2024-25-grain-deliv-prairie-points.csv",
+  "publisher": "Canadian Grain Commission",
+  "landing": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html",
+  "retrieved_at": "2026-12-02"
+}

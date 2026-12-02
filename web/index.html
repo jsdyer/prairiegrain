@@ -1,40 +1,54 @@
 <!doctype html>
 <html lang="en-CA">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <title>Compare grain deliveries at Canadian prairie shipping points · Prairie Grain</title>
+  <link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">
+  <script type="module" src="{{ASSET_PREFIX}}app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a href="#main" class="skip">Skip to comparison</a>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./results/">Station comparisons ↗</a></header>
+<main id="main">
+<section class="intro">
+  <div><h1>{{TITLE}}</h1><p class="lead">How much grain came through town? Compare two shipping points and see which crops filled the elevators.</p>{{COMMITMENTS}}</div>
+  <dl class="coverage"><div><dt>Shipping points</dt><dd><!-- stations --></dd></div><div><dt>Crop years</dt><dd><!-- years --></dd></div></dl>
+</section>
+<div class="controls" id="controls" hidden>
+  <label>First station<select id="station-a"></select></label>
+  <label>Second station<select id="station-b"></select></label>
+  <label>Crop year<select id="year"></select></label>
+  <label>Crop<select id="crop"></select></label>
+</div>
+<p id="load" role="status">Loading the station comparison…</p>
+<noscript><p>Station comparisons, crop breakdowns and the source files below are available without JavaScript.</p></noscript>
+<section id="comparison" hidden>
+  <div class="visual">
+    <div class="charthead"><h2>Inside the grain bins</h2><fieldset><legend class="sr">Bin scale</legend><label><input type="radio" name="mode" value="tonnes" checked>Tonnes</label><label><input type="radio" name="mode" value="share">Share</label></fieldset></div>
+    <p id="explain"></p>
+    <div class="bins" id="bins"></div>
+    <p id="status" class="sr" role="status"></p>
+  </div>
+  <div class="ledger">
+    <h2>Crop breakdown</h2><p id="ledger-note"></p>
+    <table><caption class="sr">Deliveries at each selected shipping point</caption><thead><tr><th scope="col">Crop</th><th scope="col" id="head-a"></th><th scope="col" id="head-b"></th></tr></thead><tbody id="grain-rows"></tbody></table>
+  </div>
+</section>
+<section id="history" hidden>
+  <h2>Through the crop years</h2><p id="history-note"></p>
+  <ul id="history-key"></ul>
+  <div class="history-plot" id="history-plot"></div><div class="history-axis"><span id="first-year"></span><span id="last-year"></span></div>
+</section>
+<section class="method"><div><h2>What the figures measure</h2>
+  <p>The Canadian Grain Commission reports deliveries to primary elevators by shipping point and crop year. Each coloured layer in a bin represents one reported crop. Several elevators may be counted at one shipping point.</p>
+  <p>Tonnes measure grain delivered during the year. The shapes illustrate that flow, rather than elevator capacity or local farm production. Share divides each crop’s deliveries by the station’s total reported deliveries for that year. “No row” means the source has no matching record.</p></div>
+<div><h2>Source and coverage</h2>
+  <p><!-- source-note --></p><p><a href="<!-- landing -->">Canadian Grain Commission publication</a> · <a href="<!-- csv -->">Original CSV</a> · <a href="./data/status.json">Snapshot details</a></p>
+  <p>Your selections stay in this browser and in the shareable page address. This tool uses the bundled edition.</p></div>
+</section>
+<section class="presets"><h2>Explore a pair of shipping points</h2><ul><!-- result-links --></ul><a href="./results/">All station comparisons →</a></section>
+<!-- common-use-links -->
+</main><footer><a href="{{SOURCE_URL}}">Project source</a> · {{ISSUE_LINK}}</footer>
+</body></html>

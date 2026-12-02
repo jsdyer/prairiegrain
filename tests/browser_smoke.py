@@ -1,16 +1,11 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise the published app at a project subpath in desktop and mobile Chromium."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -19,55 +14,51 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    screenshots = ROOT / "browser-checks"
-    screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+    root = Path(__file__).resolve().parents[1]
+    shots = root / "browser-checks"
+    shots.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copytree(root / "dist", Path(temp) / "prairiegrain")
+        server = ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=temp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}/prairiegrain/"
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
+                page = browser.new_page(viewport={"width":1200,"height":820})
+                page.on("pageerror",lambda error: errors.append(str(error)))
+                page.goto(base)
+                page.locator("#comparison").wait_for()
+                assert page.locator("#head-a").inner_text() == "Saskatoon"
+                assert len(page.locator(".bin-wall .layer").all()) > 2
+                assert "1,264,150.7" in page.locator("#bins").inner_text()
+                page.screenshot(path=shots / "desktop.png")
+                page.locator("#crop").select_option("Wheat")
+                assert page.locator("#grain-rows tr").count() == 1
+                page.get_by_text("Share",exact=True).click()
+                assert "%" in page.locator("#grain-rows").inner_text()
+                page.locator(".history-year").first.click()
+                assert page.locator("#year").input_value() == "2006-2007"
+                assert "year=2006-2007" in page.url
+                page.reload()
+                assert page.locator("#crop").input_value() == "Wheat"
+                page.locator("#station-a").select_option("Ontario/Emo")
+                assert "No row" in page.locator("#bins").inner_text()
+                page.set_viewport_size({"width":360,"height":800})
+                page.goto(base + "results/bloom-and-brandon/")
+                assert "589,948 tonnes" in page.locator("main").inner_text()
+                page.get_by_role("link",name="Compare these grain bins").click()
+                assert page.locator("#head-a").inner_text() == "Bloom"
+                page.locator("#station-b").select_option("British Columbia/Dawson Creek")
+                assert page.locator("#head-b").inner_text() == "Dawson Creek"
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                assert not errors, errors
+                page.screenshot(path=shots / "mobile.png")
+                assert not errors,errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
+    print("Passed desktop and mobile comparisons, crop, scale, history, deep linking and missing rows")
 
 
 if __name__ == "__main__":

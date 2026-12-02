@@ -1,0 +1,118 @@
+"""Generate crawlable comparison pages directly from the same delivery snapshot."""
+from html import escape
+import json
+from urllib.parse import urlencode
+
+
+
+def year_label(year):
+    return year[:4] + "–" + year[-2:]
+
+
+def tonnes(kg):
+    if kg is None:
+        return "No row"
+    return "&lt;0.1" if 0 < kg < 100 else f"{kg / 1000:,.1f}"
+
+
+def facts(root):
+    files = root / "web/data"
+    source = json.loads((files / "status.json").read_text())
+    data = json.loads((files / "grain.json").read_text())
+    config = json.loads((root / "sources.json").read_text())
+    return source, data, config
+
+
+def link_items(config, prefix):
+    parts = []
+    for pair in config["comparisons"]:
+        label = f'{pair["a"]} and {pair["b"]}, {pair["province"]}'
+        parts.append(f'<li><a href="{prefix}{escape(pair["slug"])}/">{escape(label)}</a></li>')
+    return "".join(parts)
+
+
+def fill_main(page, snapshot, config):
+    first = config["comparisons"][0]
+    page = page.replace('id="controls"', 'id="controls" data-first="' +
+                        escape(first["province"] + "/" + first["a"]) + '" data-second="' +
+                        escape(first["province"] + "/" + first["b"]) + '"')
+    coverage = (f'The {year_label(snapshot["edition"])} edition includes {snapshot["records"]:,} '
+                f'crop, station and year records from {year_label(snapshot["first_year"])} '
+                f'through {year_label(snapshot["last_year"])}. Stations in Alberta, Saskatchewan and Manitoba '
+                'are joined by the British Columbia and Ontario shipping points that appear in this series. '
+                f'CoolCode retrieved the CSV on {snapshot["retrieved_at"]}.')
+    values = {"stations":snapshot["stations"], "years":snapshot["years"], "landing":snapshot["landing"],
+              "csv":snapshot["source"], "source-note":coverage}
+    for tag, val in values.items():
+        page = page.replace("<!-- " + tag + " -->", escape(str(val), quote=True))
+    return page.replace("<!-- result-links -->", link_items(config, "./results/"))
+
+
+def dataset(source):
+    return {"@type":"Dataset", "@id":source["landing"] + "#deliveries-" + source["edition"],
+            "name":"Grain Deliveries at Prairie Points, " + year_label(source["edition"]) + " edition",
+            "description":"Canadian primary-elevator shipping-point deliveries by grain, station and crop year.",
+            "url":source["landing"], "creator":{"@type":"Organization","name":source["publisher"]},
+            "distribution":{"@type":"DataDownload","contentUrl":source["source"],"encodingFormat":"text/csv"}}
+
+
+def result_html(tool, title, description, body, url, home, source):
+    canonical = "https://coolcode.ca" + url
+    graph = {"@context":"https://schema.org", "@graph":[{"@type":"WebPage", "@id":canonical,
+             "name":title, "description":description, "url":canonical,
+             "about":{"@id":dataset(source)["@id"]}}, dataset(source)]}
+    encoded = json.dumps(graph, ensure_ascii=False).replace("<","\\u003c")
+    return f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · Prairie Grain</title>
+<meta name="description" content="{escape(description)}"><link rel="canonical" href="{escape(canonical)}">
+<meta property="og:title" content="{escape(title)} · Prairie Grain"><meta property="og:description" content="{escape(description)}">
+<meta property="og:url" content="{escape(canonical)}"><link rel="stylesheet" href="{home}style.css">
+<script type="application/ld+json">{encoded}</script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<body data-tool-id="{escape(tool['id'])}"><header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{home}">Prairie Grain</a></header>
+<main class="article"><h1>{escape(title)}</h1><p>{escape(description)}</p>
+<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
+{body}<p>Source: <a href="{escape(source['landing'])}">Canadian Grain Commission, Grain Deliveries at Prairie Points</a> · <a href="{escape(source['source'])}">Original CSV</a>.</p></main>
+<footer><a href="{home}">All shipping points</a> · <a href="https://coolcode.ca/report/?tool={escape(tool['id'])}">Report an issue</a></footer></body></html>"""
+
+
+def build_results(stage, tool, data, source, config):
+    points = {(s["province"], s["name"]): s for s in data["stations"]}
+    year = data["years"][-1]
+    directory = stage / "results"
+    directory.mkdir()
+    title = "Grain deliveries by shipping point"
+    description = "Explore crop-by-crop comparisons of primary-elevator deliveries in Alberta, Saskatchewan and Manitoba."
+    root_url = tool["url"] + "results/"
+    urls = [tool["url"], root_url]
+    body = '<ul>' + link_items(config, "./") + '</ul><p>Each comparison opens with the published ' + year_label(year) + ' figures. Use the grain bins to choose another crop year or shipping point.</p>'
+    (directory / "index.html").write_text(result_html(tool,title,description,body,root_url,"../",source))
+    for pair in config["comparisons"]:
+        place, name_a, name_b = pair["province"], pair["a"], pair["b"]
+        if not all((place, name) in points for name in [name_a, name_b]):
+            raise ValueError("Unknown comparison shipping point")
+        crop_maps = []
+        for name in [name_a, name_b]:
+            values = points[place, name]["years"][-1]
+            if not values:
+                raise ValueError(f"Missing {year} rows for {name}")
+            crop_maps.append(dict(zip(values[::2], values[1::2])))
+        a, b = crop_maps
+        total_a, total_b = sum(a.values()), sum(b.values())
+        grain_ids = sorted(a.keys() | b.keys(), key=lambda i: -a.get(i, 0) - b.get(i, 0))
+        title = f"{name_a} and {name_b} grain deliveries"
+        description = (f'{place} shipping-point records show {total_a / 1000:,.0f} tonnes delivered at '
+                       f'{name_a} and {total_b / 1000:,.0f} tonnes at {name_b} in {year_label(year)}.')
+        query = urlencode({"a":place + "/" + name_a, "b":place + "/" + name_b, "year":year})
+        table = "".join(f'<tr><th scope="row">{escape(data["crops"][i])}</th><td>{tonnes(a.get(i))}</td><td>{tonnes(b.get(i))}</td></tr>' for i in grain_ids)
+        body = f"""<p><a class="action" href="../../?{escape(query)}">Compare these grain bins →</a></p>
+<h2>Deliveries in {year_label(year)}</h2><table><caption>Reported deliveries, tonnes</caption>
+<thead><tr><th scope="col">Crop</th><th scope="col">{escape(name_a)}</th><th scope="col">{escape(name_b)}</th></tr></thead>
+<tbody>{table}</tbody></table><p>Each station total sums the listed crop records before rounding. “No row” marks a crop without a record at that station. Wheat and Amber Durum follow the source’s separate categories.</p>
+<p><a href="../">More station comparisons</a></p>"""
+        out = directory / pair["slug"]
+        out.mkdir()
+        url = root_url + pair["slug"] + "/"
+        (out / "index.html").write_text(result_html(tool,title,description,body,url,"../../",source))
+        urls.append(url)
+    items = "".join("<url><loc>https://coolcode.ca" + escape(url) + "</loc></url>" for url in urls)
+    (stage / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + items + "</urlset>\n")

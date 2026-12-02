@@ -1,0 +1,11 @@
+{
+  "edition": "2024-2025",
+  "publisher": "Canadian Grain Commission",
+  "landing": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html",
+  "csv": "https://www.canada.ca/content/dam/cgc-ccg/documents/statistiques-statistics/grain-deliveries-prairie-points/2024-25-grain-deliv-prairie-points.csv",
+  "comparisons": [
+    {"slug":"saskatoon-and-moose-jaw","province":"Saskatchewan","a":"Saskatoon","b":"Moose Jaw"},
+    {"slug":"rycroft-and-morinville","province":"Alberta","a":"Rycroft","b":"Morinville"},
+    {"slug":"bloom-and-brandon","province":"Manitoba","a":"Bloom","b":"Brandon"}
+  ]
+}
