@@ -1,4 +1,4 @@
-import {allCrops, cropRows, deliveries, formatTonnes, parseView, pct, stationKey, yearLabel} from './model.mjs';
+import {allCrops, cropRows, deliveries, formatTonnes, parseView, pct, provincialRows, stationKey, yearLabel} from './model.mjs';
 
 const get = id => document.getElementById(id);
 const element = (tag, text, cls) => {
@@ -118,6 +118,33 @@ function setup(data) {
     get('last-year').textContent = yearLabel(data.years.at(-1));
   }
 
+  const exact = value => value.toLocaleString('en-CA', {maximumFractionDigits:6});
+
+  function paintProvince(yearIndex) {
+    const section = get('province-ledger');
+    section.hidden = view.crop === allCrops;
+    if (section.hidden) return;
+    const rows = provincialRows(data, view.a.province, yearIndex, view.crop);
+    const total = rows.reduce((sum,row) => sum + row.kg, 0);
+    const selected = rows.find(row => row.name === view.a.name);
+    const slice = [view.a.province, view.crop, yearLabel(view.year)].join(' · ');
+    get('province-slice').textContent = slice + ' · ' + exact(total / 1000) +
+      ' t across ' + rows.length + ' reported shipping points.';
+    get('province-calculation').textContent = !selected ? view.a.name + ' has no published row in this selection.' :
+      !total ? 'The reported total is zero. A percentage cannot be calculated.' :
+      view.a.name + ' accounted for ' + exact(selected.kg / 1000) + ' t ÷ ' + exact(total / 1000) +
+      ' t × 100 = ' + (100 * selected.kg / total).toFixed(2) + '% of this province’s reported crop deliveries.';
+    get('province-details').hidden = !rows.length;
+    get('province-count').textContent = 'Show the ' + rows.length + ' shipping-point source rows';
+    get('province-caption').textContent = slice;
+    get('province-rows').replaceChildren(...rows.map(row => {
+      const tr = element('tr'), station = element('th', row.name);
+      station.scope = 'row';
+      tr.append(station, element('td',exact(row.kg / 1e6)), element('td',exact(row.kg / 1000)));
+      return tr;
+    }));
+  }
+
   function paint() {
     controls.a.value = stationKey(view.a);
     controls.b.value = stationKey(view.b);
@@ -154,6 +181,7 @@ function setup(data) {
     get('grain-rows').replaceChildren(...trs);
     get('status').textContent = view.a.name + ' and ' + view.b.name + ', ' + yearLabel(view.year) + '. ' + rows.length + ' crops shown.';
     renderHistory();
+    paintProvince(j);
   }
 
   function change() {
@@ -172,6 +200,7 @@ function setup(data) {
   paint();
   for (const section of ['controls','comparison','history']) get(section).hidden = false;
   get('load').hidden = true;
+  if (location.hash === '#province-ledger' && !get('province-ledger').hidden) get('province-ledger').scrollIntoView();
 }
 
 fetch(new URL('./data/grain.json',import.meta.url))

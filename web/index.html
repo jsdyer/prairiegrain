@@ -36,6 +36,14 @@
     <table><caption class="sr">Deliveries at each selected shipping point</caption><thead><tr><th scope="col">Crop</th><th scope="col" id="head-a"></th><th scope="col" id="head-b"></th></tr></thead><tbody id="grain-rows"></tbody></table>
   </div>
 </section>
+<section id="province-ledger" class="presets" hidden aria-labelledby="province-title">
+  <h2 id="province-title">Check provincial deliveries</h2>
+  <p id="province-slice"></p><p id="province-calculation"></p>
+  <details id="province-details"><summary id="province-count">Shipping-point source rows</summary>
+    <table><caption id="province-caption"></caption><thead><tr><th scope="col">Shipping point</th><th scope="col">Source kT</th><th scope="col">Tonnes</th></tr></thead><tbody id="province-rows"></tbody></table>
+  </details>
+  <p>In the <a href="<!-- csv -->">Canadian Grain Commission CSV</a>, filter <code>Province</code>, <code>grain</code> and <code>crop_year</code>. Each <code>Station</code> row reports <code>deliveries_kT</code>. Multiply kilotonnes by 1,000 for tonnes.</p>
+</section>
 <section id="history" hidden>
   <h2>Through the crop years</h2><p id="history-note"></p>
   <ul id="history-key"></ul>

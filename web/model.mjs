@@ -29,3 +29,14 @@ export function parseView(data, params, preset) {
   const mode = params.get('mode') === 'share' ? 'share' : 'tonnes';
   return {a, b, year, crop, mode};
 }
+
+export function provincialRows(data, province, yearIndex, crop) {
+  const cropIndex = data.crops.indexOf(crop);
+  const rows = [];
+  for (const station of data.stations) {
+    if (station.province !== province) continue;
+    const kg = deliveries(station, yearIndex).amounts.get(cropIndex);
+    if (kg !== undefined) rows.push({name:station.name, kg});
+  }
+  return rows.sort((a,b) => b.kg - a.kg || a.name.localeCompare(b.name,'en'));
+}

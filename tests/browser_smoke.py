@@ -54,6 +54,15 @@ def main():
                 assert page.locator("#head-b").inner_text() == "Dawson Creek"
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=shots / "mobile.png")
+                page.goto(base + "?a=Saskatchewan%2FMelfort&crop=Canola&year=2024-2025#province-ledger")
+                page.locator("#province-count").click()
+                assert "5.50%" in page.locator("#province-calculation").inner_text()
+                assert page.locator("#province-rows tr").count() == 80
+                assert page.locator("#province-rows tr").first.inner_text().split() == ["Melfort","306.705393","306,705.393"]
+                page.select_option("#station-a","Ontario/Emo")
+                assert "Ontario" in page.locator("#province-slice").inner_text()
+                page.select_option("#crop","all")
+                assert page.locator("#province-ledger").is_hidden()
                 assert not errors,errors
                 browser.close()
         finally:
