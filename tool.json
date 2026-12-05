@@ -19,6 +19,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
+    "cadence": "Monthly",
     "detail": "Canadian Grain Commission annual delivery records at primary-elevator shipping points, reported by crop and crop year.",
     "probes": [
       {
@@ -33,6 +34,12 @@
           ],
           "unit": "delivery records"
         }
+      },
+      {
+        "label": "Official grain deliveries checked",
+        "url": "https://coolcode.ca/prairiegrain/data/status.json",
+        "path": ["checked_at"],
+        "precision": "minute"
       }
     ]
   }

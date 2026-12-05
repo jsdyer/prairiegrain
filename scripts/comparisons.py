@@ -41,6 +41,8 @@ def fill_main(page, snapshot, config):
                 f'through {year_label(snapshot["last_year"])}. Stations in Alberta, Saskatchewan and Manitoba '
                 'are joined by the British Columbia and Ontario shipping points that appear in this series. '
                 f'CoolCode retrieved the CSV on {snapshot["retrieved_at"]}.')
+    if snapshot.get("checked_at"):
+        coverage += f' The official publication was last checked on {snapshot["checked_at"][:10]}.'
     values = {"stations":snapshot["stations"], "years":snapshot["years"], "landing":snapshot["landing"],
               "csv":snapshot["source"], "source-note":coverage}
     for tag, val in values.items():
@@ -77,26 +79,25 @@ def result_html(tool, title, description, body, url, home, source):
 
 def build_results(stage, tool, data, source, config):
     points = {(s["province"], s["name"]): s for s in data["stations"]}
-    year = data["years"][-1]
     directory = stage / "results"
     directory.mkdir()
     title = "Grain deliveries by shipping point"
     description = "Explore crop-by-crop comparisons of primary-elevator deliveries in Alberta, Saskatchewan and Manitoba."
     root_url = tool["url"] + "results/"
     urls = [tool["url"], root_url]
-    body = '<ul>' + link_items(config, "./") + '</ul><p>Each comparison opens with the published ' + year_label(year) + ' figures. Use the grain bins to choose another crop year or shipping point.</p>'
+    body = '<ul>' + link_items(config, "./") + '</ul><p>Each comparison opens at the latest crop year with recorded deliveries at both shipping points. Use the grain bins to choose another crop year or shipping point.</p>'
     (directory / "index.html").write_text(result_html(tool,title,description,body,root_url,"../",source))
     for pair in config["comparisons"]:
         place, name_a, name_b = pair["province"], pair["a"], pair["b"]
         if not all((place, name) in points for name in [name_a, name_b]):
             raise ValueError("Unknown comparison shipping point")
-        crop_maps = []
-        for name in [name_a, name_b]:
-            values = points[place, name]["years"][-1]
-            if not values:
-                raise ValueError(f"Missing {year} rows for {name}")
-            crop_maps.append(dict(zip(values[::2], values[1::2])))
-        a, b = crop_maps
+        common = next(((year, rows_a, rows_b) for year, rows_a, rows_b in reversed(list(
+            zip(data["years"], points[place, name_a]["years"], points[place, name_b]["years"])))
+                       if rows_a and rows_b), None)
+        if common is None:
+            raise ValueError(f"No year with records at both {name_a} and {name_b}")
+        year, rows_a, rows_b = common
+        a, b = dict(zip(rows_a[::2], rows_a[1::2])), dict(zip(rows_b[::2], rows_b[1::2]))
         total_a, total_b = sum(a.values()), sum(b.values())
         grain_ids = sorted(a.keys() | b.keys(), key=lambda i: -a.get(i, 0) - b.get(i, 0))
         title = f"{name_a} and {name_b} grain deliveries"

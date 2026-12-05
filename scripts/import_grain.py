@@ -2,16 +2,74 @@
 import argparse
 import csv
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
+from html.parser import HTMLParser
 from io import StringIO
 import json
 from pathlib import Path
 import re
+from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+DOWNLOADS = "/content/dam/cgc-ccg/documents/statistiques-statistics/grain-deliveries-prairie-points/"
+
+
+class EditionTable(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.cells = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.cells = []
+            self.links = []
+            self.cell = None
+        elif self.cells is not None and tag == "td":
+            self.cell = []
+        elif self.cells is not None and tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+    def handle_data(self, data):
+        if self.cells is not None and self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if self.cells is not None and tag == "td" and self.cell is not None:
+            self.cells.append("".join(self.cell).strip())
+            self.cell = None
+        elif self.cells is not None and tag == "tr":
+            if self.cells and re.fullmatch(r"\d{4}[-–]\d{4}", self.cells[0]):
+                self.rows.append((self.cells[0].replace("–", "-"), self.links))
+            self.cells = None
+
+
+def latest_edition(raw, landing):
+    table = EditionTable()
+    table.feed(raw.decode("utf-8-sig"))
+    if not table.rows:
+        raise ValueError("No crop-year rows found in the Grain Commission publication")
+    edition = max(year for year, _ in table.rows)
+    links = [urljoin(landing, href) for year, row in table.rows if year == edition for href in row]
+    csvs = [url for url in links if urlsplit(url).path.casefold().endswith(".csv")]
+    if len(csvs) != 1:
+        raise ValueError(f"Expected one CSV for the newest crop year, {edition}")
+    parts = urlsplit(csvs[0])
+    if (parts.scheme != "https" or parts.netloc != "www.canada.ca" or parts.query or parts.fragment
+            or not parts.path.startswith(DOWNLOADS)):
+        raise ValueError("Unexpected Canadian Grain Commission download location")
+    return edition, csvs[0]
+
+
+def download(url):
+    request = Request(url, headers={"User-Agent": "CoolCode Prairie Grain data importer"})
+    with urlopen(request, timeout=60) as response:
+        return response.read()
 
 
 def prepare(raw, config):
@@ -61,24 +119,41 @@ def prepare(raw, config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--csv", type=Path, help="Use a downloaded copy of the configured source file")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--csv", type=Path, help="Use a downloaded copy of the configured source file")
+    selection.add_argument("--latest", action="store_true", help="Check the publication index and import its newest CSV")
     parser.add_argument("--retrieved", type=date.fromisoformat, default=date.today(),
                         help="Date this source file was actually retrieved")
     args = parser.parse_args()
-    config = json.loads((ROOT / "sources.json").read_text())
-    if args.csv:
-        raw = args.csv.read_bytes()
-    else:
-        request = Request(config["csv"], headers={"User-Agent": "CoolCode Prairie Grain data importer"})
-        with urlopen(request, timeout=60) as response:
-            raw = response.read()
+    config_path = ROOT / "sources.json"
+    config = json.loads(config_path.read_text())
+    saved_source = (config["edition"], config["csv"])
+    target = ROOT / "web/data"
+    status_path = target / "status.json"
+    previous = json.loads(status_path.read_text()) if status_path.exists() else {}
+    if args.latest:
+        edition, csv_url = latest_edition(download(config["landing"]), config["landing"])
+        if edition < config["edition"]:
+            raise ValueError("The publication index is older than the saved edition")
+        config.update(edition=edition, csv=csv_url)
+    raw = args.csv.read_bytes() if args.csv else download(config["csv"])
     data, status = prepare(raw, config)
     status["retrieved_at"] = args.retrieved.isoformat()
-    target = ROOT / "web/data"
+    if args.latest:
+        prior_years = json.loads((target / "grain.json").read_text())["years"] if previous else []
+        if set(prior_years).difference(data["years"]):
+            raise ValueError("The newest edition omits historical coverage. The saved series was kept")
+        status["checked_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        if status["sha256"] == previous.get("sha256"):
+            status["retrieved_at"] = previous["retrieved_at"]
+    elif previous.get("checked_at"):
+        status["checked_at"] = previous["checked_at"]
     target.mkdir(parents=True, exist_ok=True)
     # All source/schema checks have passed before either file is written.
     (target / "grain.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    (target / "status.json").write_text(json.dumps(status, indent=2) + "\n")
+    status_path.write_text(json.dumps(status, indent=2) + "\n")
+    if args.latest and (config["edition"], config["csv"]) != saved_source:
+        config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
     print(f'{status["records"]:,} source rows, {status["stations"]} shipping points, {status["years"]} crop years')
 
 

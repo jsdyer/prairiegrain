@@ -1,0 +1,51 @@
+name: Check Canadian Grain Commission deliveries
+
+on:
+  schedule:
+    - cron: '23 9 18 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh.yml'
+
+concurrency:
+  group: prairie-grain-source-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check the Canadian Grain Commission publication
+        run: python3 scripts/import_grain.py --latest
+      - name: Validate the edition and build comparison pages
+        run: |
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests -v
+          python3 scripts/build.py
+      - name: Publish the source check and validated grain deliveries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add sources.json web/data
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Check the Canadian Grain Commission deliveries edition'
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main || { sleep 15; gh workflow run pages.yml --ref main; }

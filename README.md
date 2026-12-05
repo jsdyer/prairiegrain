@@ -6,18 +6,20 @@
 Choose two stations, then change the crop year or isolate a crop. Switch the grain bins from tonnes to shares to compare the crop mix at differently sized shipping points. Select a year in the history chart to inspect its records. The address preserves the comparison. Curated station pages include a table and source links that work without JavaScript.
 <!-- /coolcode:guide -->
 
-The bundled 2024–25 CSV contains 22,466 station–crop–year observations for 19 crop years (2006–07 through 2024–25). It lists 347 province/station pairs in Alberta, Saskatchewan, Manitoba, British Columbia and Ontario. Geographic coverage follows the shipping points that appear in that publication. No station coordinates or estimated farm production enter the comparison.
+The app gives the current saved edition, row count and crop years beside its sources. The inaugural 2024–25 snapshot contained 22,466 station–crop–year observations for 19 crop years from 2006–07 through 2024–25. Geographic coverage follows the shipping points in the chosen edition. No station coordinates or estimated farm production enter the comparison.
 
 The source reports kilotonnes. The importer converts decimal values to integer kilograms without rounding. The browser sums those original quantities before displaying tonnes to one decimal place, with positive values below 0.1 tonne labelled accordingly. Each grain-bin share uses all published crops at that station and year as its denominator. Choosing an individual crop also opens a provincial ledger for the first station’s province. The ledger sums that crop across all reporting shipping points for the chosen year and divides the station’s deliveries by that total. Expand the rows to see each original kilotonne value and its tonne conversion. Shared single-crop links can end in `#province-ledger` to open the calculation. An unreported crop or year is shown as missing. Identical station labels differing only in case are grouped within their province.
 
 ## Expand or customize
 
-Edit the edition and exact publisher CSV URL in [sources.json](sources.json) after checking the [publication index](https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html). Each edition can repeat years from earlier editions. Import a single reviewed edition to avoid double-counting. The snapshot and SHA-256 digest are versioned in Git. The first configured pair supplies the opening comparison. Add curated pairs to the comparisons array using names from the snapshot and a unique path slug. The controls include all stations, crops and years in the file independently of the presets.
+The [publication index](https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html) identifies the newest CSV. Each edition can repeat years from earlier editions. The importer uses one complete edition to avoid double-counting. The snapshot and SHA-256 digest are versioned in Git. The first configured pair supplies the opening comparison. Add curated pairs to the comparisons array in [sources.json](sources.json) using names from the snapshot and a unique path slug. The controls include all stations, crops and years in the file independently of the presets.
+
+GitHub Actions checks the publication and its latest CSV on the 18th of each month at 09:23 UTC. Run **Check Canadian Grain Commission deliveries** in Actions for an immediate check. The status records the last successful check separately from the saved CSV date. Schema changes, missing historical years and failed validation preserve the last publication.
 
 Run the following on a machine with Python 3 and Node.js:
 
 ```sh
-python3 scripts/import_grain.py
+python3 scripts/import_grain.py --latest
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
@@ -27,4 +29,4 @@ python3 tests/browser_smoke.py
 python3 -m http.server --directory dist
 ```
 
-A downloaded CSV can be imported with `python3 scripts/import_grain.py --csv FILE --retrieved YYYY-MM-DD`; use the date it was retrieved. Review the snapshot, count and coverage changes before committing. The build runs offline from the committed snapshot and creates the canonical comparison pages and project sitemap. Push the tested release to main for the existing GitHub Actions Pages workflow. Check the deployment and the linked comparison pages. Filters run locally. Only the selected values in the page address are included when you share that address.
+To replay an edition, set its exact publisher CSV URL and crop year in `sources.json`. Run `python3 scripts/import_grain.py --csv FILE --retrieved YYYY-MM-DD` with the actual date on which you retrieved the file. Review the snapshot, count and coverage changes before committing. The build runs offline from the committed snapshot and creates the canonical comparison pages and project sitemap. Push the tested release to main for the existing GitHub Actions Pages workflow. Check the deployment and the linked comparison pages. Filters run locally. Only the selected values in the page address are included when you share that address.
