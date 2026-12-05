@@ -3,12 +3,13 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from xml.etree.ElementTree import parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
 from comparisons import facts
-from import_grain import DOWNLOADS, latest_edition, prepare
+from import_grain import COMMISSION_PUBLICATION, DOWNLOADS, latest_edition, prepare, retrieve_latest
 
 
 class GrainTests(unittest.TestCase):
@@ -22,6 +23,19 @@ class GrainTests(unittest.TestCase):
             latest_edition(table.replace(new, new.replace(".csv", ".xlsx")).encode(), landing)
         with self.assertRaisesRegex(ValueError, "Unexpected"):
             latest_edition(table.replace(new, "https://wrong.example" + new).encode(), landing)
+
+    def test_official_fallback_keeps_the_newest_known_edition(self):
+        landing = "https://www.canada.ca/grain.html"
+        link = "2024-25/gdpp-2024-25-en.csv"
+        mirror = f'<li>2024 to 2025<ul><li><a href="{link}">CSV</a></li></ul></li>'.encode()
+        config = {"landing": landing, "edition": "2024-2025"}
+        with patch("import_grain.download", side_effect=[TimeoutError(), mirror, b"csv"]):
+            self.assertEqual(retrieve_latest(config),
+                             ("2024-2025", COMMISSION_PUBLICATION + link, b"csv", COMMISSION_PUBLICATION))
+        primary = f'<tr><td>2025-2026</td><td><a href="{DOWNLOADS}new.csv">CSV</a></td></tr>'.encode()
+        with patch("import_grain.download", side_effect=[primary, TimeoutError(), mirror]):
+            with self.assertRaisesRegex(ValueError, "older than expected"):
+                retrieve_latest(config)
 
     def test_import_quantity_normalization_and_extra_station(self):
         raw = b"crop_year,grain,Province,Station,deliveries_kT\n2023-2024,Oat,Alberta,Huxley,0.000001\n2024-2025,Wheat,Alberta,HUXLEY,120\n2024-2025,Peas,Alberta,ADDITIONAL,0\n"

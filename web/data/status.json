@@ -18,5 +18,6 @@
   "publisher": "Canadian Grain Commission",
   "landing": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html",
   "retrieved_at": "2026-12-02",
-  "checked_at": "2026-12-05T02:31:34Z"
+  "checked_at": "2026-12-05T02:38:05Z",
+  "check_source": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html"
 }

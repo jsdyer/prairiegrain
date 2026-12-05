@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/refresh.yml'
+      - 'scripts/import_grain.py'
 
 concurrency:
   group: prairie-grain-source-refresh

@@ -14,7 +14,7 @@ The source reports kilotonnes. The importer converts decimal values to integer k
 
 The [publication index](https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html) identifies the newest CSV. Each edition can repeat years from earlier editions. The importer uses one complete edition to avoid double-counting. The snapshot and SHA-256 digest are versioned in Git. The first configured pair supplies the opening comparison. Add curated pairs to the comparisons array in [sources.json](sources.json) using names from the snapshot and a unique path slug. The controls include all stations, crops and years in the file independently of the presets.
 
-GitHub Actions checks the publication and its latest CSV on the 18th of each month at 09:23 UTC. Run **Check Canadian Grain Commission deliveries** in Actions for an immediate check. The status records the last successful check separately from the saved CSV date. Schema changes, missing historical years and failed validation preserve the last publication.
+GitHub Actions checks the publication and its latest CSV on the 18th of each month at 09:23 UTC. Run **Check Canadian Grain Commission deliveries** in Actions for an immediate check. If Canada.ca cannot be reached, the collector can check the Grain Commission’s own publication and its linked CSV. The status records the publication actually checked and the time separately from the saved CSV date. An alternate edition older than one already seen, schema changes, missing historical years and failed validation preserve the last publication.
 
 Run the following on a machine with Python 3 and Node.js:
 

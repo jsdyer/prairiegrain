@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 from html.parser import HTMLParser
+from http.client import HTTPException
 from io import StringIO
 import json
 from pathlib import Path
@@ -15,6 +16,8 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DOWNLOADS = "/content/dam/cgc-ccg/documents/statistiques-statistics/grain-deliveries-prairie-points/"
+COMMISSION_PATH = "/en/grain-research/statistics/grain-deliveries/"
+COMMISSION_PUBLICATION = "https://grainscanada.gc.ca" + COMMISSION_PATH
 
 
 class EditionTable(HTMLParser):
@@ -50,26 +53,50 @@ class EditionTable(HTMLParser):
 
 
 def latest_edition(raw, landing):
-    table = EditionTable()
-    table.feed(raw.decode("utf-8-sig"))
-    if not table.rows:
+    html = raw.decode("utf-8-sig")
+    if landing == COMMISSION_PUBLICATION:
+        editions = re.findall(r"<li>\s*(\d{4})\s+to\s+(\d{4})\s*<ul\b[^>]*>(.*?)</ul>", html, re.S)
+        rows = [(start + "-" + end, re.findall(r'<a\s+href="([^"]+)"', links))
+                for start, end, links in editions]
+        host, downloads = "grainscanada.gc.ca", COMMISSION_PATH
+    else:
+        table = EditionTable()
+        table.feed(html)
+        rows = table.rows
+        host, downloads = "www.canada.ca", DOWNLOADS
+    if not rows:
         raise ValueError("No crop-year rows found in the Grain Commission publication")
-    edition = max(year for year, _ in table.rows)
-    links = [urljoin(landing, href) for year, row in table.rows if year == edition for href in row]
+    edition = max(year for year, _ in rows)
+    links = [urljoin(landing, href) for year, row in rows if year == edition for href in row]
     csvs = [url for url in links if urlsplit(url).path.casefold().endswith(".csv")]
     if len(csvs) != 1:
         raise ValueError(f"Expected one CSV for the newest crop year, {edition}")
     parts = urlsplit(csvs[0])
-    if (parts.scheme != "https" or parts.netloc != "www.canada.ca" or parts.query or parts.fragment
-            or not parts.path.startswith(DOWNLOADS)):
+    if (parts.scheme != "https" or parts.netloc != host or parts.query or parts.fragment
+            or not parts.path.startswith(downloads)):
         raise ValueError("Unexpected Canadian Grain Commission download location")
     return edition, csvs[0]
 
 
-def download(url):
+def download(url, timeout=60):
     request = Request(url, headers={"User-Agent": "CoolCode Prairie Grain data importer"})
-    with urlopen(request, timeout=60) as response:
+    with urlopen(request, timeout=timeout) as response:
         return response.read()
+
+
+def retrieve_latest(config):
+    minimum_edition = config["edition"]
+    for landing in (config["landing"], COMMISSION_PUBLICATION):
+        try:
+            edition, url = latest_edition(download(landing, timeout=25), landing)
+            if edition < minimum_edition:
+                raise ValueError(f"The publication at {landing} is older than expected ({minimum_edition})")
+            minimum_edition = edition
+            return edition, url, download(url), landing
+        except (OSError, HTTPException) as error:
+            if landing == COMMISSION_PUBLICATION:
+                raise
+            print(f"Canada.ca download unavailable ({type(error).__name__}). Trying the Commission's publication.")
 
 
 def prepare(raw, config):
@@ -132,11 +159,10 @@ def main():
     status_path = target / "status.json"
     previous = json.loads(status_path.read_text()) if status_path.exists() else {}
     if args.latest:
-        edition, csv_url = latest_edition(download(config["landing"]), config["landing"])
-        if edition < config["edition"]:
-            raise ValueError("The publication index is older than the saved edition")
+        edition, csv_url, raw, check_source = retrieve_latest(config)
         config.update(edition=edition, csv=csv_url)
-    raw = args.csv.read_bytes() if args.csv else download(config["csv"])
+    else:
+        raw = args.csv.read_bytes() if args.csv else download(config["csv"])
     data, status = prepare(raw, config)
     status["retrieved_at"] = args.retrieved.isoformat()
     if args.latest:
@@ -144,10 +170,15 @@ def main():
         if set(prior_years).difference(data["years"]):
             raise ValueError("The newest edition omits historical coverage. The saved series was kept")
         status["checked_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        status["check_source"] = check_source
         if status["sha256"] == previous.get("sha256"):
             status["retrieved_at"] = previous["retrieved_at"]
+            status["source"] = previous["source"]
+            config["csv"] = saved_source[1]
     elif previous.get("checked_at"):
         status["checked_at"] = previous["checked_at"]
+        if previous.get("check_source"):
+            status["check_source"] = previous["check_source"]
     target.mkdir(parents=True, exist_ok=True)
     # All source/schema checks have passed before either file is written.
     (target / "grain.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
