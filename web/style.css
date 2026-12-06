@@ -10,3 +10,23 @@ table{border-collapse:collapse;width:100%;margin:10px 0;font-variant-numeric:tab
 @media(max-width:850px){.intro{gap:1em}.coverage{gap:1em}.coverage dd{font-size:2rem}.visual{padding:16px}#comparison{grid-template-columns:1.2fr 1fr;gap:.75em}.ledger{padding:8px 0}.bin-wall{height:148px}}
 @media(max-width:680px){header,main,footer{width:92%}.intro{padding:16px 0 11px;display:block}.coverage{display:none}.controls{grid-template-columns:1fr 1fr;gap:8px 12px;padding:10px 0;margin-bottom:12px}.controls select{font-size:1rem}.intro p.lead{font-size:.95rem}#comparison{display:block}.visual{padding:14px}.charthead h2{font-size:1.65rem}.bins{gap:10px;padding-top:14px}.bin-wall{height:120px}.bin-wrap{margin-top:8px}.ledger{padding-top:20px}.method{grid-template-columns:1fr;gap:12px}.history-plot{gap:1px}.history-year{padding:1px 1px 0;gap:1px}.history-year i{width:40%}.charthead{gap:.5em}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+h1::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .25em;
+  vertical-align: -.15em;
+  background: url("./mark.svg") center / contain no-repeat;
+}
+:root { --ink:#203346; --paper:#fff9eb; --forest:#203b52; --brass:#ffd15c; }
+header { padding-block:.7rem; border-bottom:3px solid #dca43a; }
+.intro { padding:1rem 0; }
+.intro h1, .article h1 { font-size:clamp(2.1rem,4.9vw,3.8rem); }
+.coverage { margin-block:0; }
+@media(max-width:680px) {
+  .coverage { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.5rem; }
+  .coverage div { flex-direction:row-reverse; gap:.35rem; align-items:baseline; }
+  .coverage dd { font:bold .95rem system-ui,sans-serif; }
+}

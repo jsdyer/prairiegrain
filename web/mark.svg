@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Golden wheat over prairie fields</title>
+  <rect width="64" height="64" rx="13" fill="#203b52"/>
+  <path stroke="#ffd15c" stroke-width="4" d="M32 19v34"/>
+  <g fill="#ffd15c"><path d="M32 5q10 11 0 16-10-5 0-16Z"/>
+  <path id="ear" d="M17 14q13 2 13 13-13-1-13-13Zm30 0q-13 2-13 13 13-1 13-13Z"/>
+  <use href="#ear" y="11"/><use href="#ear" y="22"/></g>
+  <path d="M6 51q21-5 50 6M58 48q-13 0-24 5" fill="none" stroke="#f6ecd0" stroke-width="3"/>
+</svg>

@@ -68,7 +68,7 @@ def result_html(tool, title, description, body, url, home, source):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · Prairie Grain</title>
 <meta name="description" content="{escape(description)}"><link rel="canonical" href="{escape(canonical)}">
 <meta property="og:title" content="{escape(title)} · Prairie Grain"><meta property="og:description" content="{escape(description)}">
-<meta property="og:url" content="{escape(canonical)}"><link rel="stylesheet" href="{home}style.css">
+<meta property="og:url" content="{escape(canonical)}"><link rel="icon" type="image/svg+xml" href="{home}mark.svg"><link rel="stylesheet" href="{home}style.css">
 <script type="application/ld+json">{encoded}</script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body data-tool-id="{escape(tool['id'])}"><header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{home}">Prairie Grain</a></header>
 <main class="article"><h1>{escape(title)}</h1><p>{escape(description)}</p>
