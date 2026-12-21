@@ -3,16 +3,7 @@ from html import escape
 import json
 from urllib.parse import urlencode
 
-
-
-def year_label(year):
-    return year[:4] + "–" + year[-2:]
-
-
-def tonnes(kg):
-    if kg is None:
-        return "No row"
-    return "&lt;0.1" if 0 < kg < 100 else f"{kg / 1000:,.1f}"
+from stations import links as station_links, profile, tonnes, year_label
 
 
 def facts(root):
@@ -47,6 +38,7 @@ def fill_main(page, snapshot, config):
               "csv":snapshot["source"], "source-note":coverage}
     for tag, val in values.items():
         page = page.replace("<!-- " + tag + " -->", escape(str(val), quote=True))
+    page = page.replace("<!-- history-links -->", station_links(config, "./results/"))
     return page.replace("<!-- result-links -->", link_items(config, "./results/"))
 
 
@@ -58,12 +50,17 @@ def dataset(source):
             "distribution":{"@type":"DataDownload","contentUrl":source["source"],"encodingFormat":"text/csv"}}
 
 
-def result_html(tool, title, description, body, url, home, source):
+def result_html(tool, title, description, body, url, home, source, station=False):
     canonical = "https://coolcode.ca" + url
     graph = {"@context":"https://schema.org", "@graph":[{"@type":"WebPage", "@id":canonical,
              "name":title, "description":description, "url":canonical,
              "about":{"@id":dataset(source)["@id"]}}, dataset(source)]}
     encoded = json.dumps(graph, ensure_ascii=False).replace("<","\\u003c")
+    if station:
+        banner = f"""<div class="field-title"><div><small>{year_label(source['first_year'])} to {year_label(source['last_year'])} · By crop</small>
+<h1>{escape(title)}</h1></div><img src="{home}harvest.svg" width="630" height="300" alt=""></div>"""
+    else:
+        banner = f'<h1>{escape(title)}</h1>'
     return f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · Prairie Grain</title>
 <meta name="description" content="{escape(description)}"><link rel="canonical" href="{escape(canonical)}">
@@ -71,9 +68,9 @@ def result_html(tool, title, description, body, url, home, source):
 <meta property="og:url" content="{escape(canonical)}"><link rel="icon" type="image/svg+xml" href="{home}mark.svg"><link rel="stylesheet" href="{home}style.css">
 <script type="application/ld+json">{encoded}</script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body data-tool-id="{escape(tool['id'])}"><header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{home}">Prairie Grain</a></header>
-<main class="article"><h1>{escape(title)}</h1><p>{escape(description)}</p>
+<main class="article{' field-report' if station else ''}">{banner}<p>{escape(description)}</p>
 <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
-{body}<p>Source: <a href="{escape(source['landing'])}">Canadian Grain Commission, Grain Deliveries at Prairie Points</a> · <a href="{escape(source['source'])}">Original CSV</a>.</p></main>
+{body}<p>Source · <a href="{escape(source['landing'])}">Canadian Grain Commission, Grain Deliveries at Prairie Points</a> · <a href="{escape(source['source'])}">Original CSV</a>.</p></main>
 <footer><a href="{home}">All shipping points</a> · <a href="https://coolcode.ca/report/?tool={escape(tool['id'])}">Report an issue</a></footer></body></html>"""
 
 
@@ -82,10 +79,11 @@ def build_results(stage, tool, data, source, config):
     directory = stage / "results"
     directory.mkdir()
     title = "Grain deliveries by shipping point"
-    description = "Explore crop-by-crop comparisons of primary-elevator deliveries in Alberta, Saskatchewan and Manitoba."
+    description = "Compare grain deliveries at primary elevators in British Columbia, Alberta, Saskatchewan and Manitoba. Follow the crop mix at individual shipping points over time."
     root_url = tool["url"] + "results/"
     urls = [tool["url"], root_url]
-    body = '<ul>' + link_items(config, "./") + '</ul><p>Each comparison opens at the latest crop year with recorded deliveries at both shipping points. Use the grain bins to choose another crop year or shipping point.</p>'
+    body = '<h2>Shipping point histories</h2><ul>' + station_links(config, "./") + '</ul>'
+    body += '<h2>Compare two shipping points</h2><ul>' + link_items(config, "./") + '</ul><p>Each comparison opens at the latest crop year with recorded deliveries at both shipping points. Use the grain bins to choose another crop year or shipping point.</p>'
     (directory / "index.html").write_text(result_html(tool,title,description,body,root_url,"../",source))
     for pair in config["comparisons"]:
         place, name_a, name_b = pair["province"], pair["a"], pair["b"]
@@ -114,6 +112,21 @@ def build_results(stage, tool, data, source, config):
         out.mkdir()
         url = root_url + pair["slug"] + "/"
         (out / "index.html").write_text(result_html(tool,title,description,body,url,"../../",source))
+        urls.append(url)
+    published = set()
+    for spec in config["histories"]:
+        key = (spec["province"], spec["station"])
+        if key in published:
+            raise ValueError(f"Duplicate station history {key}")
+        published.add(key)
+        title, description, body = profile(spec, data, points, source, config)
+        out = directory / spec["slug"]
+        if out.exists():
+            raise ValueError("Station path collides with an existing result")
+        out.mkdir()
+        url = root_url + spec["slug"] + "/"
+        page = result_html(tool, title, description, body, url, "../../", source, station=True)
+        (out / "index.html").write_text(page, encoding="utf-8")
         urls.append(url)
     items = "".join("<url><loc>https://coolcode.ca" + escape(url) + "</loc></url>" for url in urls)
     (stage / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + items + "</urlset>\n")

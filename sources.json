@@ -2,7 +2,13 @@
   "edition": "2024-2025",
   "publisher": "Canadian Grain Commission",
   "landing": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html",
-  "csv": "https://www.canada.ca/content/dam/cgc-ccg/documents/statistiques-statistics/grain-deliveries-prairie-points/2024-25-grain-deliv-prairie-points.csv",
+  "csv": "https://grainscanada.gc.ca/en/grain-research/statistics/grain-deliveries/2024-25/gdpp-2024-25-en.csv",
+  "histories": [
+    {"slug":"dawson-creek-bc","province":"British Columbia","station":"Dawson Creek","peer":"Fort St John","crop":"Peas","question":"volume"},
+    {"slug":"lethbridge-ab","province":"Alberta","station":"Lethbridge","peer":"Dunmore","crop":"Amber Durum","question":"crossover","against":"Wheat"},
+    {"slug":"regina-east-sk","province":"Saskatchewan","station":"Regina East","peer":"Weyburn","crop":"Canola","question":"majority"},
+    {"slug":"winnipeg-mb","province":"Manitoba","station":"Winnipeg","peer":"Morris","crop":"Soybeans","question":"rank"}
+  ],
   "comparisons": [
     {"slug":"saskatoon-and-moose-jaw","province":"Saskatchewan","a":"Saskatoon","b":"Moose Jaw"},
     {"slug":"rycroft-and-morinville","province":"Alberta","a":"Rycroft","b":"Morinville"},

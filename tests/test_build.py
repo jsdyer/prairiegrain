@@ -62,7 +62,7 @@ class GrainTests(unittest.TestCase):
         build()
         root = ROOT / "dist"
         links = [l.text for l in parse(root / "sitemap.xml").getroot().findall("./{*}url/{*}loc")]
-        self.assertEqual(len(links), 2 + len(facts(ROOT)[2]["comparisons"]))
+        self.assertEqual(len(links), 2 + sum(len(facts(ROOT)[2][group]) for group in ("comparisons", "histories")))
         for link in links:
             page = (root / link.removeprefix("https://coolcode.ca/prairiegrain/") / "index.html").read_text()
             self.assertIn('rel="canonical" href="' + link + '"',page)

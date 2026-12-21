@@ -54,6 +54,9 @@ function renderBin(station, record, rows, side, view, maxTotal) {
 function setup(data) {
   const controls = {a:get('station-a'), b:get('station-b'), year:get('year'), crop:get('crop')};
   const byKey = new Map(data.stations.map(station => [stationKey(station), station]));
+  const profiles = get('selected-histories');
+  const storyLinks = new Map([...document.querySelectorAll('#station-stories a[data-point]')]
+    .map(link => [link.dataset.point, link.href]));
   const params = new URLSearchParams(location.search);
   let view = parseView(data, params, {a:get('controls').dataset.first, b:get('controls').dataset.second});
   for (const select of [controls.a, controls.b]) {
@@ -179,6 +182,16 @@ function setup(data) {
       'Percentage of each station’s reported total in ' + yearLabel(view.year) + '.';
     get('restore-all').hidden = view.crop === allCrops;
     if (view.crop === allCrops && rows.length) get('ledger-note').textContent += ' Select a crop to isolate it.';
+    profiles.replaceChildren();
+    for (const station of new Set([view.a, view.b])) {
+      const url = storyLinks.get(stationKey(station));
+      if (url) {
+        const link = element('a', station.name + ' delivery history →');
+        link.href = url;
+        profiles.append(link);
+      }
+    }
+    profiles.hidden = !profiles.childElementCount;
     get('head-a').textContent = view.a.name;
     get('head-b').textContent = view.b.name;
     const trs = rows.map(row => {

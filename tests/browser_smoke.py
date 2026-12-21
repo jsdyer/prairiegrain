@@ -90,6 +90,34 @@ def main():
                 assert "Ontario" in page.locator("#province-slice").inner_text()
                 page.select_option("#crop","all")
                 assert page.locator("#province-ledger").is_hidden()
+                histories = json.loads((root / "sources.json").read_text())["histories"]
+                for width in [320, 1200]:
+                    page.set_viewport_size({"width":width, "height":840})
+                    for spec in histories:
+                        path = f'results/{spec["slug"]}/'
+                        page.goto(base + "results/")
+                        page.locator(f'a[href="./{spec["slug"]}/"]').click()
+                        assert page.url == base + path
+                        assert page.locator(".series-table tbody tr").count() == len(data["years"])
+                        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                        assert page.locator('th,td').evaluate_all(
+                            'nodes => nodes.every(n => n.scrollWidth <= n.offsetWidth)')
+                        if spec == histories[0]:
+                            page.screenshot(path=shots / f"history-{width}.png")
+                        if width == 320:
+                            percent = page.locator(".district strong").inner_text()
+                            page.locator(".district a").click()
+                            page.locator("#province-ledger").wait_for()
+                            assert percent in page.locator("#province-calculation").inner_text()
+                        else:
+                            page.locator(".reading-card .pair").click()
+                        page.locator("#comparison").wait_for()
+                        assert page.locator("#head-a").inner_text() == spec["station"]
+                        assert page.locator("#head-b").inner_text() == spec["peer"]
+                        assert page.locator("#crop").input_value() == spec["crop"]
+                        assert page.locator("#year").input_value() == data["years"][-1]
+                        assert page.locator("#selected-histories a").first.get_attribute("href") == base + path
+                        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert not errors,errors
                 browser.close()
         finally:

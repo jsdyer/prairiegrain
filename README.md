@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Choose two stations, then change the crop year or isolate a crop. Switch the grain bins from tonnes to shares to compare the crop mix at differently sized shipping points. Select a year in the history chart to inspect its records. The address preserves the comparison. Curated station pages include a table and source links that work without JavaScript.
+Open the Dawson Creek history to see why the highest tonnage of peas and their largest share of deliveries fell in different years. Select a year to compare Dawson Creek with Fort St John.
 <!-- /coolcode:guide -->
 
 The app gives the current saved edition, row count and crop years beside its sources. The inaugural 2024–25 snapshot contained 22,466 station–crop–year observations for 19 crop years from 2006–07 through 2024–25. Geographic coverage follows the shipping points in the chosen edition. No station coordinates or estimated farm production enter the comparison.
@@ -20,7 +21,15 @@ crop mixes. **Swap stations** changes which station sets the province in the
 single-crop ledger. **Crop history** shows both readings for the selected year.
 Use Earlier and Later to step through records without aiming at narrow bars.
 
+## Shipping point histories
+
+The results directory and station picker link to four histories. The [Dawson Creek](https://coolcode.ca/prairiegrain/results/dawson-creek-bc/) page compares peak tonnage with peak share. [Lethbridge](https://coolcode.ca/prairiegrain/results/lethbridge-ab/) tracks Amber Durum against Wheat. [Regina East](https://coolcode.ca/prairiegrain/results/regina-east-sk/) shows when Canola crossed half the total. [Winnipeg](https://coolcode.ca/prairiegrain/results/winnipeg-mb/) distinguishes the largest soybean delivery year from the first year soybeans ranked first. A missing crop row stays unreported. A change in deliveries alone cannot establish where crops were grown.
+
+For the 22,466-row edition, the [Commission’s own CSV](https://grainscanada.gc.ca/en/grain-research/statistics/grain-deliveries/2024-25/gdpp-2024-25-en.csv) matches the SHA-256 saved in the December 2 snapshot. The Canada.ca file bearing the same 2024–25 edition label included extra categories such as Screenings when checked December 21. Use the CSV linked from the result for reproducing its totals. A future source refresh may change the categories as well as the coverage.
+
 ## Expand or customize
+
+To add a station, append an entry to `histories` in `sources.json`. Use a unique lower-case hyphenated slug, the exact province and station labels, a peer shipping point in that province and a crop from the snapshot. Select a question of `volume` for comparing tonnage and share, `crossover` to compare the selected crop against the `against` field, `majority` to count years over 50% or `rank` to compare peak tonnage and first place. Check that all years have at least three positive crop rows and a unique leader. Review the results and singular or plural wording for the crop you chose. Run the offline tests and build below, then verify the new links in the results directory, main tool and sitemap.
 
 The [publication index](https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html) identifies the newest CSV. Each edition can repeat years from earlier editions. The importer uses one complete edition to avoid double-counting. The snapshot and SHA-256 digest are versioned in Git. The first configured pair supplies the opening comparison. Add curated pairs to the comparisons array in [sources.json](sources.json) using names from the snapshot and a unique path slug. The controls include all stations, crops and years in the file independently of the presets.
 

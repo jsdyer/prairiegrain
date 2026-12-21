@@ -209,3 +209,69 @@ header { padding-block:.7rem; border-bottom:3px solid #dca43a; }
   .harvest button:not(.history-year):not(.pick-crop) {padding-inline:.36rem}
   .harvest .ledger .swatch {margin-right:0}
 }
+
+/* Station histories reuse the cover illustration and palette of the grain bins. */
+#selected-histories:not([hidden]) {display:grid;gap:.5rem;margin-top:.6rem;font-weight:650}
+#station-stories ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));column-gap:2rem}
+.article.field-report {--forest:#1c4138;--brass:#ffcf61;color:#1c382f;max-width:910px;margin-top:1.5rem}
+.field-title {display:grid;grid-template-columns:1fr 34%;gap:1.4rem;align-items:center}
+.field-title img {display:block;width:100%;height:auto}
+.field-title small {font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:#804121}
+.field-report h1 {font-size:clamp(2rem,4.1vw,3.25rem);margin:.5rem 0 0;text-wrap:balance}
+.field-report h1::before {content:none}
+.field-title + p {font-size:1.11rem;max-width:64ch}
+.field-report [data-coolcode-commitments] {font-size:.95rem;color:var(--sub)}
+.field-report .jump {display:flex;gap:.8rem 1.2rem;flex-wrap:wrap;font-weight:650;margin:.75rem 0 1.3rem;font-size:.9rem}
+.field-report section {scroll-margin-top:1.8rem}
+.field-report .reading-card {
+  display:grid;grid-template-columns:1fr 33%;gap:.6rem 2rem;
+  padding:clamp(1rem,3vw,1.6rem);border-radius:6px;
+  color:#fcf7e8;background:var(--forest)
+}
+.reading-card h2 {margin-top:0;font-size:clamp(1.7rem,3vw,2.18rem);text-wrap:balance}
+.reading-card p {font-size:.98rem}
+.reading-card a {color:var(--brass)}
+.reading-card .pair {grid-column:1/-1;border-top:1px solid #7b9588;padding-top:1rem;line-height:1.45;font-weight:650}
+.share-chart {display:block;align-self:center;text-decoration:none;font-size:.79rem}
+.share-chart b {display:block;font-size:1rem;margin-bottom:.7rem;color:#fcf7e8}
+.share-chart>div {color:#eee6cd;font-variant-numeric:tabular-nums}
+.share-chart>div>span {display:block;margin-bottom:2px;font-size:.74rem}
+.share-chart>span {display:block;margin-top:.65em;text-decoration:underline}
+.share-chart .tracks {display:flex;align-items:flex-end;height:7.2rem;gap:.85%;border-block:1px solid #89a394;background:linear-gradient(transparent 49.5%,#57766a 49.5% 50.5%,transparent 50.5%)}
+.share-chart i {flex:1;background:var(--brass);border-radius:1px 1px 0 0}
+.share-chart .blank {background:repeating-linear-gradient(-45deg,transparent 0 4px,#96ac9a 4px 6px);height:100%}
+.share-chart small {display:block;color:#eee6cd}
+.share-chart .range {display:flex;justify-content:space-between;margin-top:.3rem}
+.field-report .fine {color:var(--sub);font-size:.86rem}
+.field-report th,.field-report td {padding:.55rem .45rem;vertical-align:middle}
+.field-report thead th {font-size:.87rem;color:#263d32}
+.field-report tbody tr:nth-child(odd) {background:#f4efdb}
+.field-report tbody tr:is(:hover,:focus-within) {background:#f9e3aa}
+.field-report .rail {display:block;height:5px;margin-top:.25rem;background:#dbd5be}
+.field-report .rail i {display:block;height:100%;background:#1f664f}
+.field-report .series-table td:nth-child(2) {width:38%}
+.field-report .action {max-width:100%}
+.field-report .district {margin-top:1.65rem;padding:.2rem 1.15rem 1rem;background:#f3edda;border-left:4px solid #b15832}
+.field-report .district h2 {font-size:1.65rem;margin-top:.55rem}
+.field-report .district p {margin:.6rem 0}
+.field-report #method {border-top:3px solid var(--forest);margin-top:1.6em}
+.field-report #method h2 {margin-top:.75em}
+@media(max-width:700px) {
+  .field-report .reading-card {grid-template-columns:1fr}
+  .share-chart .tracks {height:5rem}
+  .share-chart {margin-bottom:.6rem}
+  .field-title {grid-template-columns:1fr;gap:.3rem}
+  .field-title img {display:none}
+  .field-title small {font-size:.71rem}
+  .field-report h1 {font-size:clamp(2rem,8.2vw,2.6rem)}
+  .field-report h1::before {content:""}
+  .field-title + p {font-size:1rem}
+  .field-report .jump {gap:.75rem;font-size:.84rem}
+  .field-report th,.field-report td {font-size:clamp(.75rem,3.5vw,.88rem);padding:.5rem .12rem}
+  .field-report thead th {font-size:clamp(.72rem,3.1vw,.83rem)}
+  .field-report .series-table td:nth-child(2) {width:24%}
+  .field-report table {table-layout:fixed}
+  .field-report th,.field-report td:nth-child(3) {overflow-wrap:anywhere}
+  .field-report th:first-child {width:25%}
+  .field-report thead th:last-child {width:27%}
+}

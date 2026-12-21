@@ -36,7 +36,9 @@
   </div>
   <p id="common-note" role="status" hidden></p>
 </div>
-  <div class="reading">{{COMMITMENTS}}</div>
+  <div class="reading">{{COMMITMENTS}}
+    <nav hidden id="selected-histories" aria-label="Selected station histories"></nav>
+  </div>
 </div>
 <p id="load" role="status">Loading the station comparison…</p>
 <noscript><p>Station comparisons, crop breakdowns and the source files below are available without JavaScript.</p></noscript>
@@ -79,6 +81,10 @@
 <div><h2>Source and coverage</h2>
   <p><!-- source-note --></p><p><a href="<!-- landing -->">Canadian Grain Commission publication</a> · <a href="<!-- csv -->">Original CSV</a> · <a href="./data/status.json">Snapshot details</a></p>
   <p>Your selections stay in this browser and in the shareable page address. This tool uses the bundled edition.</p></div>
+</section>
+<section class="presets" id="station-stories"><h2>Explore one shipping point over time</h2>
+  <p>See what led each year and how the crop mix changed.</p>
+  <ul><!-- history-links --></ul>
 </section>
 <section class="presets"><h2>Explore a pair of shipping points</h2><ul><!-- result-links --></ul><a href="./results/">All station comparisons →</a></section>
 <!-- common-use-links -->
