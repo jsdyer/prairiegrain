@@ -20,6 +20,24 @@ export function cropRows(crops, a, b, focus) {
     .sort((x, y) => ((y.a ?? 0) + (y.b ?? 0)) - ((x.a ?? 0) + (x.b ?? 0)));
 }
 
+// Keep an explicitly reported zero separate from an absent station or crop.
+export function cropHistory(data, view) {
+  const cropIndex = data.crops.indexOf(view.crop);
+  return data.years.map((year, i) => [view.a, view.b].map(station => {
+    const {amounts, total} = deliveries(station, i);
+    const kg = view.crop === allCrops ? (amounts.size ? total : undefined) : amounts.get(cropIndex);
+    return {kg, total};
+  }));
+}
+
+export function latestCommonIndex(history, mode) {
+  // Shares require a nonzero denominator at each station.
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].every(r => r.kg !== undefined && (mode !== 'share' || r.total > 0))) return i;
+  }
+  return -1;
+}
+
 export function parseView(data, params, preset) {
   const byKey = new Map(data.stations.map(station => [stationKey(station), station]));
   const a = byKey.get(params.get('a')) || byKey.get(preset.a) || data.stations[0];

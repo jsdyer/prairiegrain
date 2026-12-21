@@ -10,6 +10,16 @@ The app gives the current saved edition, row count and crop years beside its sou
 
 The source reports kilotonnes. The importer converts decimal values to integer kilograms without rounding. The browser sums those original quantities before displaying tonnes to one decimal place, with positive values below 0.1 tonne labelled accordingly. Each grain-bin share uses all published crops at that station and year as its denominator. Choosing an individual crop also opens a provincial ledger for the first station’s province. The ledger sums that crop across all reporting shipping points for the chosen year and divides the station’s deliveries by that total. Expand the rows to see each original kilotonne value and its tonne conversion. Shared single-crop links can end in `#province-ledger` to open the calculation. An unreported crop or year is shown as missing. Identical station labels differing only in case are grouped within their province.
 
+## Find a comparable crop year
+
+Select a name in Crop breakdown to isolate that crop. **Latest shared year** finds
+the last year with a reported value for each selected station and crop. A zero
+counts as a reported value. For shares, each station also needs positive total
+deliveries that year. With All crops selected, the stations may report different
+crop mixes. **Swap stations** changes which station sets the province in the
+single-crop ledger. **Crop history** shows both readings for the selected year.
+Use Earlier and Later to step through records without aiming at narrow bars.
+
 ## Expand or customize
 
 The [publication index](https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html) identifies the newest CSV. Each edition can repeat years from earlier editions. The importer uses one complete edition to avoid double-counting. The snapshot and SHA-256 digest are versioned in Git. The first configured pair supplies the opening comparison. Add curated pairs to the comparisons array in [sources.json](sources.json) using names from the snapshot and a unique path slug. The controls include all stations, crops and years in the file independently of the presets.

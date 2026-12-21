@@ -51,6 +51,28 @@ def main():
                 page.locator("#station-a").select_option("Ontario/Emo")
                 assert "No row" in page.locator("#bins").inner_text()
                 page.set_viewport_size({"width":360,"height":800})
+                assert page.locator("#common-note").is_visible()
+                last_shared = page.locator("#latest-common").get_attribute("value")
+                page.click("#latest-common")
+                assert page.locator("#year").input_value() == last_shared
+                assert page.locator("#common-note").is_hidden()
+                page.click("#swap-stations")
+                assert page.locator("#station-b").input_value() == "Ontario/Emo"
+                assert "Saskatchewan" in page.locator("#province-slice").inner_text()
+                page.click("#see-history")
+                assert page.locator("#history-title").evaluate('e=>document.activeElement===e')
+                page.click("#previous-year")
+                assert page.locator("#year").input_value() == data["years"][data["years"].index(last_shared)-1]
+                page.click("#next-year")
+                assert page.locator("#year").input_value() == last_shared
+                page.click("#back-bins")
+                page.click("#restore-all")
+                assert page.locator("#crop").input_value() == "all"
+                page.get_by_role("button",name="Wheat",exact=True).click()
+                assert page.locator("#crop").input_value() == "Wheat"
+                assert page.locator("#grain-rows tr").count() == 1
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
                 page.goto(base + "results/bloom-and-brandon/")
                 assert page.locator("tbody tr").count() > 0
                 page.get_by_role("link",name="Compare these grain bins").click()

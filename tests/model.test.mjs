@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cropRows, deliveries, parseView, formatTonnes, pct} from '../web/model.mjs';
+import {cropHistory, latestCommonIndex, cropRows, deliveries, parseView, formatTonnes, pct} from '../web/model.mjs';
 const a = {name:'A',province:'Prairies',years:[[0,100,1,200],null]};
 const b = {name:'B',province:'Prairies',years:[[0,0,2,250],[1,10]]};
 const data = {stations:[a,b], years:['2023-2024','2024-2025'], crops:['Wheat','Rye','Oat']};
@@ -22,4 +22,14 @@ test('deep links accept every source station and sanitize unknown options', () =
 test('small published quantities retain a visible positive value', () => {
   assert.equal(formatTonnes(2),'<0.1');
   assert.equal(pct(0.004),'<0.1%');
+});
+
+test('the latest shared year depends on the crop and a usable share denominator', () => {
+  const station = {...a, years:[[0,100],[0,0]]};
+  const other = {...b, years:[[0,0,1,10],[0,50]]};
+  const wheat = cropHistory(data,{a:station,b:other,crop:'Wheat'});
+  assert.equal(latestCommonIndex(wheat,'tonnes'),1);
+  assert.equal(latestCommonIndex(wheat,'share'),0);
+  assert.equal(latestCommonIndex(cropHistory(data,{a,b,crop:'all'}),'tonnes'),0);
+  assert.equal(latestCommonIndex(cropHistory(data,{a,b,crop:'Rye'}),'tonnes'),-1);
 });

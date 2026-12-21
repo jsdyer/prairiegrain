@@ -30,3 +30,182 @@ header { padding-block:.7rem; border-bottom:3px solid #dca43a; }
   .coverage div { flex-direction:row-reverse; gap:.35rem; align-items:baseline; }
   .coverage dd { font:bold .95rem system-ui,sans-serif; }
 }
+
+/* Harvest edition. Keep the printable station articles on their own scale. */
+.harvest {
+  --paper:#fcf7e8;
+  --ink:#1c382f;
+  --forest:#1c4138;
+  --line:#c9c2a7;
+  --brass:#ffcf61;
+  --sub:#4b5b4b;
+  background:var(--paper);
+  color:var(--ink);
+}
+.harvest header,.harvest main,.harvest footer {width:min(1190px,93%)}
+.harvest header {border-block-end:1px solid var(--line);padding-block:.66rem;font-size:.85rem}
+.harvest header a {font-weight:650}
+.harvest .intro {
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:.58rem 1rem;
+  grid-template-areas:"mast sky" "welcome sky" "coverage sky";
+  padding:clamp(1rem,2.2vw,1.75rem) 0;
+}
+.harvest .mast {grid-area:mast;align-self:end}
+.harvest .series {
+  display:flex;align-items:center;gap:.75rem;
+  text-transform:uppercase;letter-spacing:.11em;color:#944024;
+  font:700 clamp(.7rem,1vw,.83rem)/1.3 ui-monospace,monospace;
+}
+.series::before {content:"";width:2.6rem;height:.2rem;background:currentColor}
+.harvest .intro h1 {
+  color:#193d33;margin-top:.45rem;font-weight:bold;
+  font-size:clamp(2.6rem,6vw,5.25rem);line-height:1.07;letter-spacing:-.055em;
+}
+.harvest .intro h1::before {content:none}
+.landscape {grid-area:sky;display:block;width:100%;height:auto}
+.harvest .welcome {grid-area:welcome}
+.harvest .lead {font-size:clamp(1rem,1.45vw,1.13rem);margin:0 0 .48rem;line-height:1.4;max-width:44ch}
+.harvest .coverage {
+  grid-area:coverage;
+  align-self:start;
+  gap:.25rem 1.25rem;
+  flex-wrap:wrap;
+  margin:0;
+  color:#6e351e;
+}
+.harvest .coverage div {flex-direction:row-reverse;align-items:baseline;gap:.35rem}
+.harvest .coverage dt {font-size:.87rem;color:inherit}
+.harvest .coverage dd {font:bold 1.28rem/1.2 Georgia,serif}
+.harvest .workbench {
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:1rem;margin-bottom:1.15rem;align-items:center;
+}
+.harvest .reading {min-width:0;font-size:.87rem}
+.harvest .reading small {font-size:.81rem;color:var(--sub)}
+.harvest .controls {
+  margin-bottom:0;align-self:start;
+  padding:.8rem 1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:.75rem 1.1rem;
+  border:1px solid var(--line);border-top:4px solid var(--forest);
+  background:#f4efdb;
+  box-shadow:0 3px 0 #483a1710;
+}
+.harvest .controls label {font-size:.86rem;min-width:0;color:#354b3c}
+.harvest select {min-height:44px;color:#172f26;background:#fffdf7;border-color:#858e75}
+.harvest .tools {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.3rem .8rem;
+  align-items:center;
+}
+.harvest button:not(.history-year) {
+  font:650 .86rem/1.25 system-ui,sans-serif;
+  cursor:pointer;
+  background:transparent;
+  color:#205544;
+  border:1px solid #738274;
+  padding:.5rem .7rem;
+  border-radius:.25rem;
+  min-height:40px;
+}
+.harvest button:not(.history-year):disabled {background:transparent;border-color:transparent;cursor:default;color:#595c44}
+.harvest #latest-common:enabled,.harvest button:not(.history-year):enabled:hover {background:var(--forest);border-color:var(--forest);color:#fff}
+.harvest #latest-common:enabled:hover {background:#125942}
+.harvest #see-history {margin-left:auto}
+.harvest #common-note {grid-column:1/-1;font-size:.89rem;color:#81341e}
+.harvest #comparison {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);scroll-margin-top:.5rem}
+.harvest #comparison:focus-visible,.harvest #history-title:focus-visible {outline:3px solid #b06019;outline-offset:4px}
+.harvest .visual {background:var(--forest);border-radius:.35rem}
+.harvest .visual fieldset label {padding:.58rem .85rem;font-size:.9rem;font-weight:600;line-height:1.25}
+.harvest #explain {font-size:.93rem}
+.harvest .bin-wall {background:#295549}
+.harvest .bin-wrap {width:min(78%,134px)}
+.harvest .station {display:grid;grid-template-rows:1fr auto auto auto auto}
+.harvest .station h3 {align-self:end}
+.harvest .station .quantity {overflow-wrap:anywhere}
+.harvest .station .unit {min-height:3em}
+.harvest .ledger {padding-top:.55rem}
+.harvest .ledger h2 {font-size:2rem}
+.harvest .ledger .charthead {gap:.5rem}
+.harvest .ledger p {font-size:.91rem;line-height:1.4}
+.harvest .ledger tr:last-child {border-bottom:2px solid #718370}
+.harvest .ledger tbody tr:hover {background:#f4ecd0}
+.harvest .ledger td,.harvest .ledger th {padding-block:.16rem}
+.harvest .ledger tr {height:2.4rem}
+.harvest .ledger thead tr {height:2rem}
+.harvest button.pick-crop {color:#205544;text-decoration:underline;text-underline-offset:.18em;border:0;padding:.3rem;min-height:2rem;text-align:left}
+.harvest .ledger .swatch {margin-right:.2em}
+.harvest #history {padding:1.25rem;background:#fffdf5;border:1px solid var(--line);border-top:3px solid var(--forest)}
+.harvest #history-title {scroll-margin-top:1.5rem}
+.harvest .year-controls {display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1rem}
+.harvest .year-controls strong {font-size:1.2rem;font-variant-numeric:tabular-nums}
+.harvest #history-key {display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.harvest #history-key li {min-width:0;background:#f5f0df;border-bottom:1px solid var(--line);padding:.65rem .8rem}
+.harvest #history-key strong {display:block;font-size:1.09rem;font-variant-numeric:tabular-nums}
+.harvest .history-year {height:112px}
+.harvest .history-year[aria-pressed=true] {background:#ffdf8a}
+.harvest .history-year:focus-visible {outline:3px solid #af481f;z-index:1}
+.harvest summary {cursor:pointer;font-weight:650}
+@media(max-width:930px) {
+  .harvest .intro {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  .harvest .workbench {display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+  .harvest .reading {display:contents}
+  .harvest [data-coolcode-commitments] {order:-1}
+  .harvest .controls {width:100%}
+  .harvest .controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .9rem}
+  .harvest #comparison {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .harvest .ledger h2 {font-size:1.7rem}
+}
+@media(max-width:715px) {
+  .harvest .intro {
+    grid-template-areas:"mast sky" "welcome welcome" "coverage coverage";
+    grid-template-columns:minmax(0,1fr) 42%;
+    gap:.4rem;padding:.65rem 0 .9rem
+  }
+  .harvest .mast {align-self:center}
+  .harvest .series {font-size:.66rem;letter-spacing:.065em}
+  .series::before {display:none}
+  .harvest .intro h1 {font-size:clamp(1.78rem,7.25vw,2.85rem);margin-top:.22rem}
+  .harvest .lead {max-width:100%;font-size:.94rem}
+  .harvest .coverage dd {font:700 .94rem system-ui,sans-serif}
+  .harvest .coverage dt {font-size:.82rem}
+  .harvest .controls {padding:.65rem;gap:.5rem}
+  .harvest .controls label {font-size:.81rem}
+  .harvest .tools {gap:.3rem .5rem}
+  .harvest button:not(.history-year):not(.pick-crop) {font-size:.82rem;padding:.5rem;min-height:44px}
+  .harvest #comparison {display:block}
+  .harvest .visual {padding:.9rem}
+  .harvest .visual fieldset label {padding:.65rem .8rem}
+  .harvest .bin-wall {height:126px}
+  .harvest .ledger {margin-top:.7rem}
+  .harvest #history {padding:.8rem}
+  .harvest #history .charthead {gap:.5rem}
+  .harvest .year-controls {justify-content:space-between;gap:.25rem}
+  .harvest .year-controls strong {font-size:.96rem}
+  .harvest .history-year {height:94px}
+  .harvest .ledger table,.harvest #province-ledger table {font-size:.81rem}
+  .harvest #history-key li {padding:.6rem}
+  .harvest button.pick-crop {font-size:.81rem;padding:.18rem;min-height:42px;overflow-wrap:anywhere}
+  .harvest .ledger th,.harvest .ledger td,.harvest #province-ledger td,.harvest #province-ledger th {overflow-wrap:anywhere}
+  .harvest .ledger table {table-layout:fixed}
+  .harvest .ledger th:first-child {width:38%}
+  .harvest .ledger .swatch {margin-right:.15rem}
+  .harvest .tools button:last-child {margin-left:0}
+}
+@media(max-width:515px) {
+  .harvest .tools {display:grid;grid-template-columns:1fr 1fr}
+  .harvest #see-history {grid-row:1;grid-column:2;width:100%}
+  .harvest #latest-common {grid-row:2;grid-column:1/-1}
+  .harvest #latest-common:disabled {min-height:1.75rem!important;padding:.15rem!important}
+}
+@media(max-width:360px) {
+  .harvest .intro {grid-template-columns:1fr 38%}
+  .harvest .intro h1 {font-size:1.62rem}
+  .harvest .ledger td,.harvest .ledger th {padding-inline:.05em}
+  .harvest .year-controls strong {font-size:.83rem}
+  .harvest button:not(.history-year):not(.pick-crop) {padding-inline:.36rem}
+  .harvest .ledger .swatch {margin-right:0}
+}

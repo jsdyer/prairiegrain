@@ -1,4 +1,4 @@
-import {allCrops, cropRows, deliveries, formatTonnes, parseView, pct, provincialRows, stationKey, yearLabel} from './model.mjs';
+import {allCrops, cropHistory, cropRows, latestCommonIndex, deliveries, formatTonnes, parseView, pct, provincialRows, stationKey, yearLabel} from './model.mjs';
 
 const get = id => document.getElementById(id);
 const element = (tag, text, cls) => {
@@ -74,19 +74,31 @@ function setup(data) {
   for (const crop of data.crops) controls.crop.add(new Option(crop, crop));
 
   function renderHistory() {
-    const cropIndex = data.crops.indexOf(view.crop);
-    const values = data.years.map((year, j) => [view.a, view.b].map(station => {
-      const rec = deliveries(station, j);
-      const kg = view.crop === allCrops ? (rec.amounts.size ? rec.total : undefined) : rec.amounts.get(cropIndex);
-      return {kg, total:rec.total};
-    }));
+    const values = cropHistory(data, view);
+    const current = data.years.indexOf(view.year);
+    const latest = latestCommonIndex(values, view.mode);
+    const common = get('latest-common');
+    common.disabled = latest < 0 || latest === current;
+    common.textContent = latest < 0 ? 'No shared year' : 'Latest shared year · ' + yearLabel(data.years[latest]);
+    common.value = data.years[latest] ?? '';
+    const note = get('common-note');
+    note.hidden = values[current].every(r => r.kg !== undefined && (view.mode !== 'share' || r.total > 0));
+    note.textContent = note.hidden ? '' : latest < 0
+      ? 'No year has comparable figures for both stations with these settings. Try another crop or switch the scale.'
+      : 'A figure is missing for this year. Choose the latest shared year to see values for both stations.';
+    get('picked-year').textContent = yearLabel(view.year);
+    get('previous-year').disabled = current === 0;
+    get('next-year').disabled = current === data.years.length - 1;
+    const quantity = v => cellDisplay(v.kg, v.total, view.mode) +
+      (v.kg !== undefined && view.mode === 'tonnes' ? ' t' : '');
     const peak = Math.max(1, ...values.flatMap(pair => pair.map(v => v.kg ?? 0)));
     get('history-note').textContent = (view.crop === allCrops ? 'All reported crops' : view.crop) +
       (view.mode === 'share' ? ' as a share of each station’s yearly deliveries.' : ' in tonnes, on one scale across all years.') +
       ' Choose a year to compare it above. A missing bar can mean there is no source row.';
     const key = [view.a, view.b].map((station, i) => {
       const li = element('li');
-      li.append(swatch(historyColors[i]), station.name + ', ' + station.province);
+      li.append(swatch(historyColors[i]), station.name + ', ' + station.province,
+        element('strong', quantity(values[current][i])));
       return li;
     });
     get('history-key').replaceChildren(...key);
@@ -100,8 +112,7 @@ function setup(data) {
         bar.style.height = (denom ? 100 * (v.kg ?? 0) / denom : 0) + '%';
         bar.style.backgroundColor = historyColors[i];
         btn.append(bar);
-        return [view.a, view.b][i].name + ' ' + cellDisplay(v.kg, v.total, view.mode) +
-          (v.kg !== undefined && view.mode === 'tonnes' ? ' t' : '');
+        return [view.a, view.b][i].name + ' ' + quantity(v);
       });
       const tip = yearLabel(year) + ' · ' + details.join(' · ');
       btn.title = tip;
@@ -145,6 +156,11 @@ function setup(data) {
     }));
   }
 
+  function showBins() {
+    get('comparison').focus({preventScroll:true});
+    get('comparison').scrollIntoView({block:'start'});
+  }
+
   function paint() {
     controls.a.value = stationKey(view.a);
     controls.b.value = stationKey(view.b);
@@ -161,13 +177,25 @@ function setup(data) {
       : 'A full bin represents 100% of that station’s reported deliveries.');
     get('ledger-note').textContent = view.mode === 'tonnes' ? 'Tonnes delivered in ' + yearLabel(view.year) + '.' :
       'Percentage of each station’s reported total in ' + yearLabel(view.year) + '.';
+    get('restore-all').hidden = view.crop === allCrops;
+    if (view.crop === allCrops && rows.length) get('ledger-note').textContent += ' Select a crop to isolate it.';
     get('head-a').textContent = view.a.name;
     get('head-b').textContent = view.b.name;
     const trs = rows.map(row => {
       const tr = element('tr');
       const th = element('th', undefined, 'grain');
       th.scope = 'row';
-      th.append(swatch(colors[row.index % colors.length]), row.name);
+      th.append(swatch(colors[row.index % colors.length]));
+      if (view.crop === allCrops) {
+        const focus = element('button', row.name, 'pick-crop');
+        focus.type = 'button';
+        focus.addEventListener('click', () => {
+          controls.crop.value = row.name;
+          change();
+          showBins();
+        });
+        th.append(focus);
+      } else th.append(row.name);
       tr.append(th, element('td',cellDisplay(row.a,a.total,view.mode),row.a === undefined ? 'missing' : ''),
         element('td',cellDisplay(row.b,b.total,view.mode),row.b === undefined ? 'missing' : ''));
       return tr;
@@ -196,6 +224,29 @@ function setup(data) {
   }
 
   get('controls').addEventListener('change',change);
+  get('swap-stations').addEventListener('click', () => {
+    [controls.a.value, controls.b.value] = [controls.b.value, controls.a.value];
+    change();
+  });
+  get('latest-common').addEventListener('click', () => {
+    controls.year.value = get('latest-common').value;
+    change();
+    showBins();
+  });
+  get('restore-all').addEventListener('click', () => {
+    controls.crop.value = allCrops;
+    change();
+    showBins();
+  });
+  get('back-bins').addEventListener('click', showBins);
+  get('see-history').addEventListener('click', () => get('history-title').focus());
+  for (const [id, step] of [['previous-year', -1], ['next-year', 1]]) {
+    get(id).addEventListener('click', () => {
+      controls.year.value = data.years[data.years.indexOf(view.year) + step];
+      change();
+      if (get(id).disabled) get(step > 0 ? 'previous-year' : 'next-year').focus();
+    });
+  }
   document.querySelector('fieldset').addEventListener('change',change);
   paint();
   for (const section of ['controls','comparison','history']) get(section).hidden = false;

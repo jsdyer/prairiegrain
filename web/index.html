@@ -8,23 +8,39 @@
   <script type="module" src="{{ASSET_PREFIX}}app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
-<body data-tool-id="{{TOOL_ID}}">
+<body class="harvest" data-tool-id="{{TOOL_ID}}">
 <a href="#main" class="skip">Skip to comparison</a>
-<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./results/">Station comparisons ↗</a></header>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./results/">Station comparisons →</a></header>
 <main id="main">
 <section class="intro">
-  <div><h1>{{TITLE}}</h1><p class="lead">How much grain came through town? Compare two shipping points and see which crops filled the elevators.</p>{{COMMITMENTS}}</div>
+  <div class="mast">
+    <p class="series">Prairie shipping points</p>
+    <h1>{{TITLE}}</h1>
+  </div>
+  <img class="landscape" alt="" src="{{ASSET_PREFIX}}harvest.svg" width="630" height="300">
+  <div class="welcome">
+    <p class="lead">Which crops filled the grain elevators? Compare deliveries at two Canadian shipping points, year by year.</p>
+  </div>
   <dl class="coverage"><div><dt>Shipping points</dt><dd><!-- stations --></dd></div><div><dt>Crop years</dt><dd><!-- years --></dd></div></dl>
 </section>
+<div class="workbench">
 <div class="controls" id="controls" hidden>
   <label>First station<select id="station-a"></select></label>
   <label>Second station<select id="station-b"></select></label>
   <label>Crop year<select id="year"></select></label>
   <label>Crop<select id="crop"></select></label>
+  <div class="tools">
+    <button type="button" id="swap-stations">Swap stations</button>
+    <button type="button" id="latest-common"></button>
+    <button type="button" id="see-history">Crop history ↓</button>
+  </div>
+  <p id="common-note" role="status" hidden></p>
+</div>
+  <div class="reading">{{COMMITMENTS}}</div>
 </div>
 <p id="load" role="status">Loading the station comparison…</p>
 <noscript><p>Station comparisons, crop breakdowns and the source files below are available without JavaScript.</p></noscript>
-<section id="comparison" hidden>
+<section id="comparison" tabindex="-1" aria-label="Grain comparison" hidden>
   <div class="visual">
     <div class="charthead"><h2>Inside the grain bins</h2><fieldset><legend class="sr">Bin scale</legend><label><input type="radio" name="mode" value="tonnes" checked>Tonnes</label><label><input type="radio" name="mode" value="share">Share</label></fieldset></div>
     <p id="explain"></p>
@@ -32,7 +48,8 @@
     <p id="status" class="sr" role="status"></p>
   </div>
   <div class="ledger">
-    <h2>Crop breakdown</h2><p id="ledger-note"></p>
+    <div class="charthead"><h2>Crop breakdown</h2><button type="button" id="restore-all" hidden>Show all crops</button></div>
+    <p id="ledger-note"></p>
     <table><caption class="sr">Deliveries at each selected shipping point</caption><thead><tr><th scope="col">Crop</th><th scope="col" id="head-a"></th><th scope="col" id="head-b"></th></tr></thead><tbody id="grain-rows"></tbody></table>
   </div>
 </section>
@@ -45,8 +62,15 @@
   <p>In the <a href="<!-- csv -->">Canadian Grain Commission CSV</a>, filter <code>Province</code>, <code>grain</code> and <code>crop_year</code>. Each <code>Station</code> row reports <code>deliveries_kT</code>. Multiply kilotonnes by 1,000 for tonnes.</p>
 </section>
 <section id="history" hidden>
-  <h2>Through the crop years</h2><p id="history-note"></p>
-  <ul id="history-key"></ul>
+  <div class="charthead"><h2 id="history-title" tabindex="-1">Through the crop years</h2>
+    <button id="back-bins" type="button">Back to bins ↑</button>
+  </div><p id="history-note"></p>
+  <div class="year-controls">
+    <button type="button" id="previous-year">← Earlier</button>
+    <strong id="picked-year"></strong>
+    <button type="button" id="next-year">Later →</button>
+  </div>
+  <ul id="history-key" aria-live="polite"></ul>
   <div class="history-plot" id="history-plot"></div><div class="history-axis"><span id="first-year"></span><span id="last-year"></span></div>
 </section>
 <section class="method"><div><h2>What the figures measure</h2>

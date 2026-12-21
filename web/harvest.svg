@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 300" fill="none">
+  <title>A red prairie grain elevator, steel bins and a line of hopper cars at harvest</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7bbac0"/><stop offset=".72" stop-color="#d6debb"/><stop offset="1" stop-color="#f8e1a2"/>
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#859b96"/><stop offset=".32" stop-color="#f3edd3"/>
+      <stop offset=".57" stop-color="#b2c3b2"/><stop offset=".58" stop-color="#75928c"/><stop offset="1" stop-color="#325b59"/>
+    </linearGradient>
+    <pattern id="wood" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#6f2d22" stroke-width=".8"/>
+    </pattern>
+    <pattern id="ribs" width="5" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 1h5" stroke="#2f4d45" stroke-opacity=".36"/>
+    </pattern>
+    <g id="silo">
+      <path d="M0 0q31-5 62 0v62H0z" fill="url(#steel)"/>
+      <path d="M0 0h62v62H0z" fill="url(#ribs)"/>
+      <path d="M-2 1l29-17v-4h9v4L64 1z" fill="#fdf1cd"/>
+      <path d="M33-20h3v4L64 1H36z" fill="#406769"/>
+      <path d="M32-16L16 1h20z" fill="#a2bdb3"/>
+      <path d="M-1 1h64M48 1v60M52 1v60" stroke="#244846" stroke-width="2"/>
+    </g>
+    <g id="car">
+      <path d="M2 19h88" stroke="#142c30" stroke-width="3"/>
+      <path d="M0 1h83v14h-6l-4 6H61l-4-6h-6l-4 6H35l-4-6h-6l-4 6H10l-4-6H0z" fill="currentColor"/>
+      <path d="M5 1h73" stroke="#fbde97" stroke-width="2"/>
+      <path d="M4 3v11m7-11v11m8-11v11m8-11v11m8-11v11m8-11v11m8-11v11m8-11v11m8-11v11m8-11v11" stroke="#667a6a"/>
+      <path d="M9 7h16" stroke="#eaaf52" stroke-width="2"/>
+      <path d="M6 19h9m54 0h9" stroke="#142c30" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g id="poplar">
+      <path d="M0 0V-15" stroke="#1b3c39" stroke-width="3"/>
+      <path d="M-2-4Q-19-10 0-66Q18-7-2-4" fill="#365b43"/>
+      <path d="M-2-4Q-14-12 0-66L-2-4Z" fill="#99a542"/>
+    </g>
+    <g id="wheat" fill="currentColor" stroke="currentColor">
+      <path d="M0 12V-64M-6-51l-2-19M6-51l2-19M-6-39l-4-20M6-39l4-20M0-59v-19" stroke-width="1.6"/>
+      <path d="M0-52Q-5-61 0-69Q5-61 0-52M0-41Q-8-44-7-56Q0-51 0-41M0-41Q8-44 7-56Q0-51 0-41M0-30Q-8-33-7-45Q0-40 0-30M0-30Q8-33 7-45Q0-40 0-30M0-19Q-8-22-7-34Q0-29 0-19M0-19Q8-22 7-34Q0-29 0-19"/>
+    </g>
+  </defs>
+  <!-- Screen-printed sky and distant shelter belts -->
+  <path d="M18 181H57A125 125 0 0 1 215 80A174 174 0 0 1 500 90A91 91 0 0 1 589 183H621Z" fill="url(#sky)"/>
+  <circle cx="226" cy="123" r="68" fill="#ffde73"/>
+  <circle cx="226" cy="123" r="54" fill="#fff1b0"/>
+  <path d="M47 108h128c-3-10-21-13-32-12-14-32-56-31-66 0-14 0-25 3-30 12ZM133 115h77m218-46h116c-8-9-15-13-31-12-14-23-49-15-52 2-9-1-19 2-33 10Z" fill="#fff8e0"/>
+  <path d="M146 116h63M78 123h43M458 77h84M556 144h43M43 156h121" stroke="#fff8e0" stroke-width="3"/>
+  <path d="M206 30q10-4 20 6 3-14 19-17M157 50q8-3 16 4 3-10 14-12M233 58q8-3 14 3 2-9 12-11" stroke="#214348" stroke-width="3" stroke-linecap="round"/>
+  <path d="M23 186Q95 146 230 170T582 165L601 189Z" fill="#81944a"/>
+  <path d="M37 190L225 177L395 173L584 182V198Z" fill="#476c45"/>
+  <use href="#poplar" transform="translate(155 193) scale(.8)"/>
+  <use href="#poplar" transform="translate(173 191) scale(1.05)"/>
+  <use href="#poplar" transform="translate(190 190) scale(.72)"/>
+  <use href="#poplar" transform="translate(540 187) scale(.97)"/>
+  <use href="#poplar" transform="translate(556 188) scale(.76)"/>
+  <!-- Elevator complex -->
+  <path d="M344 66L227 145M344 66l111 70" stroke="#2a4545" stroke-width="4"/>
+  <use href="#silo" transform="translate(212 147) scale(.72)"/>
+  <use href="#silo" transform="translate(242 130)"/>
+  <use href="#silo" transform="translate(438 143) scale(.77)"/>
+  <use href="#silo" transform="translate(475 138) scale(.84)"/>
+  <path d="M328 45V23l30-14 34 12v26l29 34v107H295V81Z" fill="#833828"/>
+  <path d="M295 81l33-36V23l16-5 18 5v22l22 36v107h-89Z" fill="#d75b30"/>
+  <path d="M295 81h89v107h-89Z" fill="url(#wood)" opacity=".38"/>
+  <path d="M384 81h37v107h-37Z" fill="url(#wood)" opacity=".74"/>
+  <path d="M323 23l21-11 18 8 34 0-35-12-18 1zM290 82l37-39h35l23 39Z" fill="#fff2cd"/>
+  <path d="M343 10h19l34 10h-35zM360 43h33l32 39h-40z" fill="#305358"/>
+  <path d="M290 82h135m-64-60h32" stroke="#182e30" stroke-width="4"/>
+  <path d="M333 29h7v9h-7zm12 0h7v9h-7zm24-2h5v10h-5zm11 0h5v10h-5z" fill="#203d3c"/>
+  <path d="M310 93h59v23h-59z" fill="#fff2cd"/>
+  <!-- Painted sign lettering -->
+  <g transform="translate(316 99)" stroke="#773021" stroke-width="2.4">
+    <path d="M7 2V0H0v11h7V6H4M11 12V0h6v5h-6m3 0l4 7M21 12L24 0h1l3 12m-6-4h5M32 0v12m5 0V0l8 11V-1"/>
+  </g>
+  <path d="M295 147h89v41h-89z" fill="#a1442d"/>
+  <path d="M284 144v45h89v-45l-43-21z" fill="#c55132"/>
+  <path d="M373 144h52v45h-52z" fill="#6e2c20"/>
+  <path d="M278 144l52-25 49 25M330 121h43l55 23h-49" stroke="#fbe5ab" stroke-width="5"/>
+  <path d="M330 120h46l56 25h-53z" fill="#29484a"/>
+  <path d="M304 147h50v42h-50z" fill="#293635" stroke="#ffde99" stroke-width="3"/>
+  <path d="M417 139l27 37 98 6h-4v8H421z" fill="#27432e"/>
+  <path d="M19 187H598v14H19z" fill="#92702d"/>
+  <g transform="translate(25 174) scale(.93)">
+    <use href="#car" x="0" color="#344748"/>
+    <use href="#car" x="89" color="#a8492e"/>
+    <use href="#car" x="178" color="#344748"/>
+    <use href="#car" x="267" color="#344748"/>
+  </g>
+  <path d="M10 196H598" stroke="#202f2d" stroke-width="5"/>
+  <!-- Fallow strips and golden wheat, left and right -->
+  <path d="M26 200H596L464 284H158Z" fill="#e09a33"/>
+  <path d="M37 205H545l-72 22H103ZM107 239l179-29h31l-99 60H156Z" fill="#f8cf5b"/>
+  <path d="M356 205L173 284H140L329 205ZM375 205L267 284h-39L360 205ZM392 205L348 284h-44L384 205ZM408 205L433 284h-41L400 205ZM430 205L502 259L467 279L419 205Z" fill="#b46427"/>
+  <path d="M55 217h156m-135 9h52m357 6h61M278 293h134" stroke="#cf8731" stroke-width="3"/>
+  <g color="#795424">
+    <use href="#wheat" transform="translate(137 271) rotate(-24) scale(1.44)"/>
+    <use href="#wheat" transform="translate(110 264) rotate(-43) scale(1.08)"/>
+    <use href="#wheat" transform="translate(148 278) rotate(19) scale(.91)"/>
+    <use href="#wheat" transform="translate(482 279) rotate(27) scale(1.2)"/>
+    <use href="#wheat" transform="translate(501 274) rotate(49) scale(1.03)"/>
+  </g>
+  <g color="#c77921">
+    <use href="#wheat" transform="translate(126 277) rotate(-48) scale(.85)"/>
+    <use href="#wheat" transform="translate(155 281) rotate(-10) scale(1.12)"/>
+    <use href="#wheat" transform="translate(491 280) rotate(14) scale(1.15)"/>
+    <use href="#wheat" transform="translate(505 278) rotate(56) scale(.8)"/>
+  </g>
+</svg>
