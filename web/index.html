@@ -20,6 +20,7 @@
   <img class="landscape" alt="" src="{{ASSET_PREFIX}}harvest.svg" width="630" height="300">
   <div class="welcome">
     <p class="lead">Which crops filled the grain elevators? Compare deliveries at two Canadian shipping points, year by year.</p>
+    <a id="seed-link" href="#sunflowers" hidden>Winkler or Deloraine? Follow the sunflowers ↓</a>
   </div>
   <dl class="coverage"><div><dt>Shipping points</dt><dd><!-- stations --></dd></div><div><dt>Crop years</dt><dd><!-- years --></dd></div></dl>
 </section>
@@ -74,6 +75,42 @@
   </div>
   <ul id="history-key" aria-live="polite"></ul>
   <div class="history-plot" id="history-plot"></div><div class="history-axis"><span id="first-year"></span><span id="last-year"></span></div>
+</section>
+<section id="sunflowers" aria-labelledby="seed-heading" hidden>
+  <div class="seed-top">
+    <div>
+      <p class="seed-kicker">Manitoba · Primary elevator deliveries</p>
+      <h2 id="seed-heading">Which town is bigger on sunflowers?</h2>
+    </div>
+    <label>Crop year <select id="seed-year"></select></label>
+  </div>
+  <div class="seed-switch" role="group" aria-label="Compare sunflower deliveries as a share of">
+    <button id="seed-crop" type="button">Manitoba’s sunflowers</button>
+    <button id="seed-mix" type="button">Each station’s mix</button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <p id="seed-question"></p>
+    <div id="seed-flowers"></div>
+    <p id="seed-read"></p>
+  </div>
+  <p class="seed-unit">One dark seed per percentage point, rounded. The figures use unrounded delivery weights.</p>
+  <div class="seed-line">
+    <h3>Who led Manitoba in sunflower tonnes?</h3>
+    <p id="seed-key"></p>
+    <p id="seed-who" role="status"></p>
+    <div id="seed-years" role="group" aria-label="Select a crop year by leading shipping point"></div>
+  </div>
+  <div class="seed-actions">
+    <button type="button" id="seed-first">First year with both</button>
+    <button type="button" id="seed-bins">Compare in grain bins ↑</button>
+  </div>
+  <details>
+    <summary>Check the delivery records and calculations</summary>
+    <p id="seed-note"></p>
+    <p>Divide each station’s sunflower tonnes by Manitoba’s reported sunflower total or by all reported tonnes at that station. Multiply by 100. A missing entry stays blank. Deliveries tell us where grain arrived. They cannot tell us where it grew.</p>
+    <div id="seed-evidence"></div>
+    <p>Filter the <a href="<!-- csv -->">Canadian Grain Commission CSV (<!-- edition --> edition)</a> by <code>crop_year</code>, <code>Province</code>, then <code>grain</code> or <code>Station</code>. Multiply <code>deliveries_kT</code> by 1,000 for tonnes.</p>
+  </details>
 </section>
 <section class="method"><div><h2>What the figures measure</h2>
   <p>The Canadian Grain Commission reports deliveries to primary elevators by shipping point and crop year. Each coloured layer in a bin represents one reported crop. Several elevators may be counted at one shipping point.</p>

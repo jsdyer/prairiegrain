@@ -1,3 +1,4 @@
+import {sunflowers} from './sunflowers.mjs';
 import {allCrops, cropHistory, cropRows, latestCommonIndex, deliveries, formatTonnes, parseView, pct, provincialRows, stationKey, yearLabel} from './model.mjs';
 
 const get = id => document.getElementById(id);
@@ -232,6 +233,7 @@ function setup(data) {
     for (const [name, value] of Object.entries({...view, a:stationKey(view.a), b:stationKey(view.b)})) {
       url.searchParams.set(name,value);
     }
+    if (url.hash === '#sunflowers') url.hash = 'comparison';
     history.replaceState(null,'',url);
     paint();
   }
@@ -264,6 +266,15 @@ function setup(data) {
   paint();
   for (const section of ['controls','comparison','history']) get(section).hidden = false;
   get('load').hidden = true;
+  sunflowers(data, ([first,second],year,basis) => {
+    controls.a.value = stationKey(first);
+    controls.b.value = stationKey(second);
+    controls.crop.value = 'Sunflower';
+    controls.year.value = year;
+    document.querySelector('input[name=mode][value="' + (basis === 'mix' ? 'share' : 'tonnes') + '"]').checked = true;
+    change();
+    showBins();
+  });
   if (location.hash === '#province-ledger' && !get('province-ledger').hidden) get('province-ledger').scrollIntoView();
 }
 

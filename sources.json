@@ -3,6 +3,7 @@
   "publisher": "Canadian Grain Commission",
   "landing": "https://www.canada.ca/en/grain-commission/services/statistics/grain-deliveries-prairie-points.html",
   "csv": "https://grainscanada.gc.ca/en/grain-research/statistics/grain-deliveries/2024-25/gdpp-2024-25-en.csv",
+  "sunflowers": {"province":"Manitoba","a":"Winkler","b":"Deloraine","start":"2024-2025"},
   "histories": [
     {"slug":"dawson-creek-bc","province":"British Columbia","station":"Dawson Creek","peer":"Fort St John","crop":"Peas","question":"volume"},
     {"slug":"lethbridge-ab","province":"Alberta","station":"Lethbridge","peer":"Dunmore","crop":"Amber Durum","question":"crossover","against":"Wheat"},

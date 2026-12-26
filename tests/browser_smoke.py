@@ -73,6 +73,31 @@ def main():
                 assert page.locator("#grain-rows tr").count() == 1
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
+                for width in [1280,320]:
+                    page.set_viewport_size({"width":width,"height":900})
+                    page.goto(base + "?seed=2024-2025#sunflowers")
+                    page.wait_for_selector("#seed-flowers svg")
+                    assert "86.8%" in page.inner_text("#seed-flowers")
+                    assert page.locator("#seed-flowers circle").count() == 202
+                    page.click("#seed-mix")
+                    assert "19.9%" in page.inner_text("#seed-flowers")
+                    assert "100%" in page.inner_text("#seed-flowers")
+                    page.reload()
+                    page.click("#sunflowers summary")
+                    assert "18,331.321" in page.inner_text("#seed-evidence")
+                    assert "19.9%" in page.inner_text("#seed-flowers")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.locator("#seed-years button").first.click()
+                    assert "No row" in page.inner_text("#seed-flowers")
+                    page.click("#seed-first")
+                    assert page.input_value("#seed-year") == "2012-2013"
+                    page.click("#seed-bins")
+                    assert page.input_value("#station-a") == "Manitoba/Winkler"
+                    assert page.input_value("#year") == "2012-2013"
+                    assert "10.1%" in page.inner_text("#bins")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+                page.set_viewport_size({"width":360,"height":800})
                 page.goto(base + "results/bloom-and-brandon/")
                 assert page.locator("tbody tr").count() > 0
                 page.get_by_role("link",name="Compare these grain bins").click()

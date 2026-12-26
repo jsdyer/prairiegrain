@@ -27,6 +27,10 @@ def fill_main(page, snapshot, config):
     page = page.replace('id="controls"', 'id="controls" data-first="' +
                         escape(first["province"] + "/" + first["a"]) + '" data-second="' +
                         escape(first["province"] + "/" + first["b"]) + '"')
+    if "sunflowers" in config:
+        attrs = " ".join(f'data-{key}="{escape(config["sunflowers"][key], quote=True)}"'
+                         for key in ("province", "a", "b", "start"))
+        page = page.replace('id="sunflowers"', 'id="sunflowers" ' + attrs)
     coverage = (f'The {year_label(snapshot["edition"])} edition includes {snapshot["records"]:,} '
                 f'crop, station and year records from {year_label(snapshot["first_year"])} '
                 f'through {year_label(snapshot["last_year"])}. Stations in Alberta, Saskatchewan and Manitoba '
@@ -35,7 +39,7 @@ def fill_main(page, snapshot, config):
     if snapshot.get("checked_at"):
         coverage += f' The official publication was last checked on {snapshot["checked_at"][:10]}.'
     values = {"stations":snapshot["stations"], "years":snapshot["years"], "landing":snapshot["landing"],
-              "csv":snapshot["source"], "source-note":coverage}
+              "edition":year_label(snapshot["edition"]), "csv":snapshot["source"], "source-note":coverage}
     for tag, val in values.items():
         page = page.replace("<!-- " + tag + " -->", escape(str(val), quote=True))
     page = page.replace("<!-- history-links -->", station_links(config, "./results/"))

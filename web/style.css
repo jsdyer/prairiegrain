@@ -275,3 +275,50 @@ header { padding-block:.7rem; border-bottom:3px solid #dca43a; }
   .field-report th:first-child {width:25%}
   .field-report thead th:last-child {width:27%}
 }
+
+#seed-link {font-weight:700;font-size:.95rem}
+#sunflowers {
+  background:#1b3c33;color:#fff9e9;border-radius:12px;scroll-margin-top:.6rem;
+  padding:clamp(.85rem,2.4vw,1.8rem);margin-top:1.5rem;font-variant-numeric:tabular-nums
+}
+#sunflowers a,#sunflowers summary,.seed-kicker {color:#ffcf60}
+#sunflowers :focus-visible {outline-color:#fff}
+.seed-top,.seed-switch,.seed-actions {display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.seed-kicker {font-weight:750;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.seed-top h2 {font-size:clamp(1.5rem,3.1vw,2.2rem)}
+.seed-top label {display:flex;align-items:center;gap:.5rem;font-size:.93rem}
+#seed-year {padding:.45rem;font:inherit;border:1px solid #ffcc5c;min-height:44px;border-radius:.4rem;color:inherit;background:#1b3c33}
+.seed-switch,.seed-actions {justify-content:flex-start;margin:.9rem 0}
+#sunflowers button {color:#1d392e;background:#fcf4de;border-color:transparent;min-height:44px}
+#sunflowers button[aria-pressed=true] {background:#ffcf60;color:#261905;box-shadow:inset 0 -4px #bd620d}
+#sunflowers button:hover {outline:2px solid #fff;outline-offset:1px}
+#seed-question {font-weight:700}
+#seed-flowers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:.4rem 0 .6rem}
+#seed-flowers>div {display:flex;gap:1rem;align-items:center;background:#285247;border:1px solid #5f8276;border-radius:10px;padding:.6rem}
+#seed-flowers svg {width:43%;max-width:176px;flex:none}
+#seed-flowers strong {display:block;color:#ffda77;font:clamp(2rem,4.4vw,3.2rem)/1.15 Georgia,serif}
+#seed-flowers h3 {font-size:clamp(1.3rem,2.45vw,1.7rem)}
+#seed-flowers p,.seed-unit,#seed-key {font-size:.87rem}
+.seed-unit,#seed-key {color:#e5e1c7;margin:.25rem 0}
+.seed-line {border-top:1px solid #6d8b7d;margin-top:.8rem;padding-top:.8rem}
+.seed-line h3 {font-size:1.25rem}
+#seed-years {display:flex;flex-wrap:wrap;gap:5px;margin:.7rem 0}
+#sunflowers #seed-years button {flex:1 1 32px;max-width:72px;padding:.25rem;min-height:42px;border-radius:.3rem}
+#sunflowers #seed-years [data-point=b] {background:#f3b087}
+#sunflowers #seed-years [data-point=a] {background:#ffdc71}
+#seed-years [aria-pressed=true] {outline:2px solid white;outline-offset:1px;text-decoration:underline}
+#sunflowers details {font-size:.94rem}
+#sunflowers summary {cursor:pointer;padding:.5rem 0;font-weight:650}
+#seed-evidence {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.7rem 0}
+#seed-evidence :is(h4,ul) {margin:0;padding:0;list-style:none}
+#seed-evidence h4 {grid-row:1;color:#ffdb89}
+@media(max-width:750px) {
+  #seed-flowers>div {flex-direction:column;text-align:center;gap:.35rem;justify-content:center;padding:.6rem .25rem}
+  #seed-flowers {gap:.5rem}
+  #seed-flowers svg {width:96%;max-width:155px}
+  .seed-switch,.seed-actions {gap:.4rem;align-items:stretch}
+  .seed-switch button,.seed-actions button {flex:1;line-height:1.25}
+  #seed-evidence {display:block}
+  #seed-evidence h4 {margin:.5rem 0}
+  #seed-flowers p {font-size:.8rem}
+}

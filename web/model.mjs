@@ -58,3 +58,23 @@ export function provincialRows(data, province, yearIndex, crop) {
   }
   return rows.sort((a,b) => b.kg - a.kg || a.name.localeCompare(b.name,'en'));
 }
+
+// Each share keeps the same numerator. Scope the crop total to the province,
+// even in years when other provinces have rows for this grain.
+export function flowerHistory(data, {province, a, b}) {
+  const cropIndex = data.crops.indexOf('Sunflower');
+  const stations = [a,b].map(name => data.stations.find(s => s.province === province && s.name === name));
+  if (cropIndex < 0 || !stations.every(Boolean)) return [];
+  return data.years.map((year, i) => {
+    const rows = provincialRows(data, province, i, 'Sunflower');
+    const total = rows.reduce((sum, r) => sum + r.kg, 0);
+    const points = stations.map(station => {
+      const record = deliveries(station, i);
+      const kg = record.amounts.get(cropIndex);
+      const share = denominator => kg !== undefined && denominator ? 100 * kg / denominator : undefined;
+      return {station, record, kg, crop:share(total), mix:share(record.total)};
+    });
+    const leaders = total ? rows.filter(row => row.kg === rows[0].kg).map(row => row.name) : [];
+    return {year, points, total, rows, leaders};
+  });
+}
